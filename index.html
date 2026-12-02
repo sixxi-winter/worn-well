@@ -87,8 +87,10 @@ dialog::backdrop{background:#18181866}
 #today .closet-teaser{grid-area:wardrobe;min-width:0}
 .closet-teaser-link{position:relative;display:block;color:inherit;text-decoration:none;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .closet-teaser-title{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;font-size:17px;font-weight:700}
-.closet-teaser-art{overflow:hidden;pointer-events:none}
-.closet-teaser-art .landing-rack{width:200%;height:clamp(180px,22vw,310px);min-height:0}
+.closet-teaser-art{overflow:hidden}
+.closet-teaser-art .closet-track{width:200%;height:clamp(180px,22vw,310px);overflow:hidden}
+.closet-teaser-art .closet-track .swatch{height:clamp(130px,17vw,246px)}
+.closet-teaser-art .photo-count{display:none}
 #today[data-view="closet"] .layout{display:block}
 #today .closet{min-width:0;margin:0;padding:clamp(16px,3vw,38px) 0 0}
 .closet-back{color:inherit;text-decoration:none;font-size:13px}
@@ -103,24 +105,33 @@ dialog::backdrop{background:#18181866}
 .closet-group{min-width:0}
 .closet-group:nth-child(n+3){grid-column:1/-1}
 .closet-group h3{margin:0 0 6px;font-size:14px;font-weight:700}
-.closet-track{position:relative;isolation:isolate;display:flex;align-items:flex-start;overflow-x:auto;padding:18px 12px 12px;scroll-snap-type:x proximity;scrollbar-width:thin;overscroll-behavior-inline:contain;user-select:none}
-.closet-track::before{content:"";position:absolute;inset:23px 3px 18px;border:4px solid #292929;border-bottom:0;border-radius:4px 4px 0 0;pointer-events:none;z-index:-1}
-.closet-track article{position:relative;flex:0 0 clamp(86px,10vw,143px);min-width:0;border:0;padding:0 3px;text-align:center;scroll-snap-align:start}
+.closet-track{position:relative;display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;padding:20px 34px 22px;scrollbar-width:thin;overscroll-behavior-inline:contain;user-select:none;isolation:isolate;background:#fff}
+.closet-group .closet-track:not(.closet-shelf){width:min(100%,calc(78px + var(--rack-items) * clamp(43px,5.6vw,78px)))}
+.closet-track::before{content:"";position:absolute;inset:22px 16px 14px;border:clamp(4px,.6vw,7px) solid transparent;border-bottom:0;border-radius:6px 6px 0 0;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(108deg,#171717,#4b4b4b 5%,#242424 16%,#202020 87%,#474747 96%,#171717) border-box;box-shadow:0 3px 6px #0002;pointer-events:none;z-index:-1}
+.closet-track::after{content:"";position:absolute;left:7px;right:7px;bottom:12px;height:5px;background:linear-gradient(90deg,#333 0 22px,transparent 22px calc(100% - 22px),#333 calc(100% - 22px));border-radius:5px;pointer-events:none;z-index:-1}
+.closet-track article{position:relative;flex:0 0 clamp(43px,5.6vw,78px);min-width:0;border:0;padding:0;text-align:center}
 .closet-track article.is-pulled,.closet-track article:focus-within{z-index:2}
-.closet-track .item-button{display:block;position:relative;padding:35px 4px 8px;text-align:center;transform-origin:50% 8px;transform:translateX(var(--closet-shift,0px)) rotate(var(--closet-swing,0deg));transition:transform .38s cubic-bezier(.22,.72,.28,1),box-shadow .38s}
-.closet-track .item-button::before{content:"";position:absolute;top:1px;left:50%;width:9px;height:23px;border:1.5px solid #777;border-bottom:0;border-right-color:transparent;border-radius:8px 8px 0 0;transform:translateX(-50%);pointer-events:none}
-.closet-track .item-button::after{content:"";position:absolute;top:16px;left:50%;width:62px;height:24px;transform:translateX(-50%);background:linear-gradient(120deg,#ad8259,#e2c6a1);clip-path:polygon(50% 0,100% 75%,96% 100%,50% 23%,4% 100%,0 75%);pointer-events:none}
-.closet-track article.is-pulled .item-button,.closet-track article:focus-within .item-button{transform:translateY(-7px) scale(1.13);background:#fff;border-radius:6px;box-shadow:0 8px 22px #0002}
-.closet-track .swatch{background:#fff;height:clamp(86px,10vw,136px)}
-.closet-track .swatch img{height:100%;min-height:0;mix-blend-mode:multiply;pointer-events:none}
-.closet-track strong{display:block;margin-top:5px;font-size:12px;overflow-wrap:anywhere}
-.closet-track small{font-size:11px;color:var(--muted)}
+.closet-track .rack-piece{display:block;position:relative;width:calc(100% + clamp(22px,4vw,56px));margin-left:calc(clamp(22px,4vw,56px)/-2);padding:34px 0 12px;text-align:center;transform-origin:50% 6px;transform:translateX(var(--closet-shift,0px)) rotate(var(--closet-swing,0deg));transition:transform .42s cubic-bezier(.22,.72,.28,1)}
+.closet-track:not(.closet-shelf) article:not(.has-rack-cutout) .rack-piece::before{content:"";position:absolute;top:1px;left:50%;width:10px;height:22px;border:1.5px solid #858585;border-bottom:0;border-right-color:transparent;border-radius:10px 10px 0 0;transform:translateX(-50%);pointer-events:none;z-index:1}
+.closet-track:not(.closet-shelf) article:not(.has-rack-cutout) .rack-piece::after{content:"";position:absolute;top:15px;left:50%;width:64px;height:24px;transform:translateX(-50%);background:linear-gradient(120deg,#a67649,#e4c69f 65%,#aa7950);clip-path:polygon(50% 0,100% 75%,96% 100%,50% 23%,4% 100%,0 75%);pointer-events:none}
+.closet-track:not(.closet-shelf) .rack-bottom:not(.has-rack-cutout) .rack-piece::after{top:20px;height:16px;background:linear-gradient(#d9b68d 0 46%,transparent 46%) 0 0/100% 100%,linear-gradient(90deg,transparent 8%,#8d8d8d 8% 17%,transparent 17% 83%,#8d8d8d 83% 92%,transparent 92%);clip-path:none}
+.closet-track:not(.closet-shelf) article.is-pulled .rack-piece,.closet-track:not(.closet-shelf) article:focus-within .rack-piece{transform:translateY(-7px) scale(1.16);filter:drop-shadow(0 10px 9px #0003)}
+.closet-track .swatch{background:transparent;height:clamp(95px,12vw,162px);border-radius:0;overflow:visible}
+.closet-track .swatch img{height:100%;min-height:0;mix-blend-mode:multiply;pointer-events:none;mask-image:radial-gradient(ellipse 75% 75% at center,#000 48%,transparent 88%)}
+.closet-track .has-rack-cutout .rack-piece{padding-top:0;transform-origin:50% 0}
+.closet-track .rack-cutout{height:clamp(132px,16vw,209px)}
+.closet-track .rack-cutout img{object-fit:contain;object-position:center top;mask-image:none;mix-blend-mode:normal;filter:drop-shadow(1px 1px 1px #0002)}
+.closet-teaser-art .closet-track article{flex-basis:clamp(49px,6vw,85px)}
+.closet-track strong{display:block;position:absolute;z-index:3;left:50%;bottom:3px;max-width:100%;width:max-content;transform:translateX(-50%);padding:2px 5px;background:#fff;border-radius:4px;font-size:11px;overflow-wrap:anywhere;opacity:0}
+.closet-track article.is-pulled strong,.closet-track article:focus-within strong{opacity:1}
 .closet-track .item-button:focus-visible{outline-offset:-2px}
-.closet-shelf{padding-top:0;background:#fafafa;border-radius:5px}
+.closet-shelf{padding:0 12px 10px;background:#fafafa;border-radius:5px;gap:9px}
 .closet-shelf::before{inset:auto 7px 8px;height:5px;border:0;border-radius:3px;background:#303030}
-.closet-shelf .item-button{padding-top:4px}
-.closet-shelf .item-button::before,.closet-shelf .item-button::after{content:none}
-.closet-shelf .swatch{height:90px;background:#fafafa}
+.closet-shelf::after{content:none}
+.closet-shelf article{flex-basis:clamp(85px,10vw,135px)}
+.closet-shelf .rack-piece{width:100%;margin:0;padding:0 0 12px}
+.closet-shelf .swatch{height:90px}
+.closet-shelf strong{opacity:1}
 .closet-help{margin:4px 0 15px;color:var(--muted);font-size:13px}
 @media(max-width:620px){.closet-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:1050px){
@@ -129,7 +140,7 @@ dialog::backdrop{background:#18181866}
 @media(max-width:620px){
  #today .layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"model" "wardrobe" "styling"}
 }
-@media(prefers-reduced-motion:reduce){.closet-track .item-button{transition:none}}
+@media(prefers-reduced-motion:reduce){.closet-track .rack-piece{transition:none}}
 </style>
 </head>
 <body>
@@ -471,11 +482,37 @@ $('galleryDialog').onkeydown=e=>{
 function itemButton(item,className){
  const button=document.createElement('button');button.type='button';button.className=className;button.onclick=()=>showGallery(item);return button;
 }
+const closetCategories=['outer','top','bottom','shoes','hat'];
+const closetRackCutouts=new Set(['tailored-0','tailored-1','tailored-2','meeting-0','meeting-1','meeting-2','denim-0','denim-1','original-1']);
+function closetCard(item,interactive){
+ const card=document.createElement('article');
+ if(item.category==='bottom')card.className='rack-bottom';
+ const content=interactive?itemButton(item,'item-button rack-piece'):document.createElement('span');
+ if(!interactive)content.className='rack-piece';
+ if(closetRackCutouts.has(item.id)){
+  const cutout=document.createElement('span');
+  const photo=document.createElement('img');
+  photo.src='assets/closet-rack-'+item.id+'.png';
+  photo.alt='';
+  photo.draggable=false;
+  cutout.className='swatch rack-cutout';
+  cutout.append(photo);
+  card.className+=' has-rack-cutout';
+  content.append(cutout);
+ }else content.append(piece(item));
+ if(interactive){
+  const label=document.createElement('strong');
+  label.textContent=item.name;
+  content.append(label);
+ }
+ card.append(content);
+ return card;
+}
 function renderCloset(){
  const items=state.items;
  $('count').textContent=items.length?items.length+'개 등록':'등록한 옷이 없어요';
  const groups=[];
- for(const category of ['outer','top','bottom','shoes','hat']){
+ for(const category of closetCategories){
   const matching=items.filter(item=>item.category===category);
   if(!matching.length)continue;
   const group=document.createElement('section');
@@ -486,23 +523,23 @@ function renderCloset(){
   group.setAttribute('aria-label',categories[category]);
   heading.textContent=categories[category];
   track.className=shelf?'closet-track closet-shelf':'closet-track';
-  const cards=matching.map(item=>{
-   const card=document.createElement('article');
-   const label=document.createElement('strong');
-   label.textContent=item.name;
-   const button=itemButton(item,'item-button');
-   button.append(piece(item),label);
-   card.append(button);
-   return card;
-  });
+  const cards=matching.map(item=>closetCard(item,true));
+  track.setAttribute('style','--rack-items:'+cards.length);
   track.append(...cards);
   if(!shelf)enableClosetSweep(track,cards);
   group.append(heading,track);
   groups.push(group);
  }
  $('closetGrid').replaceChildren(...groups);
+ const teaser=$('closetTeaserArt');
+ const track=document.createElement('div');
+ track.className='closet-track';
+ const cards=items.filter(item=>['outer','top','bottom'].includes(item.category)).map(item=>closetCard(item,false));
+ track.append(...cards);
+ teaser.replaceChildren(track);
+ enableClosetSweep(track,cards,false);
 }
-function enableClosetSweep(track,cards){
+function enableClosetSweep(track,cards,canPull=true){
  let hovered=null,pulled=null,timer;
  function reset(){
   clearTimeout(timer);
@@ -519,7 +556,7 @@ function enableClosetSweep(track,cards){
   const cursor=event.clientX-track.getBoundingClientRect().left+track.scrollLeft;
   const centers=cards.map(card=>card.offsetLeft+card.offsetWidth/2);
   const target=cards.find(card=>cursor>=card.offsetLeft&&cursor<card.offsetLeft+card.offsetWidth);
-  if(target!==hovered){
+  if(canPull&&target!==hovered){
    clearTimeout(timer);
    pulled?.classList.remove('is-pulled');
    pulled=null;
@@ -1016,11 +1053,6 @@ function showPage(){
 }
 const landingRack=document.querySelector('.landing-rack');
 const teaserLink=document.getElementById('closetTeaserLink');
-const teaserRack=landingRack.cloneNode(true);
-teaserRack.removeAttribute('tabindex');
-teaserRack.removeAttribute('aria-label');
-teaserRack.removeAttribute('aria-describedby');
-document.getElementById('closetTeaserArt').append(teaserRack);
 let teaserArmed=false;
 teaserLink.addEventListener('pointerleave',()=>{teaserArmed=false;});
 teaserLink.addEventListener('pointermove',event=>{
