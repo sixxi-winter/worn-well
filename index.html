@@ -78,6 +78,49 @@ dialog::backdrop{background:#18181866}
  .landing-features strong{font-size:13px}
  .outfit{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+
+#today{max-width:1480px;padding-bottom:44px}
+#today .layout{grid-template-columns:minmax(0,1fr) minmax(0,1.24fr) minmax(0,1fr);grid-template-areas:"styling model wardrobe";gap:clamp(12px,1.5vw,22px)}
+#today .stage{grid-area:model}
+#today .panel{grid-area:styling;padding:clamp(14px,1.45vw,22px)}
+#today .outfit{grid-template-columns:repeat(auto-fit,minmax(62px,1fr))}
+#today .closet-teaser{grid-area:wardrobe;min-width:0}
+.closet-teaser-link{position:relative;display:block;color:inherit;text-decoration:none;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.closet-teaser-title{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;font-size:17px;font-weight:700}
+.closet-teaser-art{overflow:hidden;pointer-events:none}
+.closet-teaser-art .landing-rack{width:200%;height:clamp(180px,22vw,310px);min-height:0}
+#today[data-view="closet"] .layout{display:block}
+#today .closet{min-width:0;margin:0;padding:clamp(16px,3vw,38px) 0 0}
+.closet-back{color:inherit;text-decoration:none;font-size:13px}
+.closet-back:hover{text-decoration:underline}
+@media(prefers-reduced-motion:no-preference){
+ #today .closet:not([hidden]){animation:closet-enter .48s cubic-bezier(.22,.7,.25,1) both}
+ @keyframes closet-enter{from{opacity:0;transform:translateX(35px)}to{opacity:1;transform:translateX(0)}}
+}
+#today .closet-head{flex-wrap:wrap;margin-bottom:10px}
+#today .closet-head p{margin:2px 0 0;font-size:13px}
+.closet-rail{position:relative;padding:10px 6px 2px;isolation:isolate}
+.closet-rail::before{content:"";position:absolute;inset:15px 0 17px;border:5px solid #282828;border-bottom:0;border-radius:4px 4px 0 0;box-shadow:1px 2px 4px #0002;pointer-events:none}
+.closet-rail::after{content:"";position:absolute;left:0;right:0;top:calc(50% + 5px);height:5px;background:#282828;z-index:-1;pointer-events:none}
+.closet-grid{position:relative;display:grid;grid-auto-flow:column;grid-template-rows:repeat(2, minmax(0,1fr));grid-auto-columns:minmax(105px,1fr);gap:8px 0;overflow-x:auto;padding:0 6px 12px;scroll-snap-type:x proximity;scrollbar-width:thin;overscroll-behavior-inline:contain}
+.closet-grid article{border:0;padding:0 3px;scroll-snap-align:start;min-width:0;text-align:center;transform:translateX(var(--closet-shift,0px));transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.closet-grid .item-button{position:relative;display:block;padding-top:41px;text-align:center}
+.closet-grid .item-button::before{content:"";position:absolute;top:2px;left:50%;width:8px;height:21px;border:1.5px solid #777;border-bottom:0;border-right-color:transparent;border-radius:8px 8px 0 0;transform:translateX(-50%);pointer-events:none}
+.closet-grid .item-button::after{content:"";position:absolute;top:19px;left:50%;width:57px;height:25px;transform:translateX(-50%);background:linear-gradient(120deg,#ad8259,#e2c6a1);clip-path:polygon(50% 0,100% 75%,96% 100%,50% 23%,4% 100%,0 75%);pointer-events:none}
+.closet-grid .swatch{background:#fff;height:clamp(94px,12vw,156px)}
+.closet-grid .swatch img{height:100%;min-height:0;mix-blend-mode:multiply}
+.closet-grid strong{display:block;margin-top:6px;font-size:12px;overflow-wrap:anywhere}
+.closet-grid small{font-size:11px}
+.closet-grid .item-button:focus-visible{outline-offset:-2px}
+.closet-controls{display:flex;justify-content:flex-end;gap:5px;margin-top:8px}
+.closet-controls button{padding:3px 11px}
+@media(max-width:1050px){
+ #today .layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"model model" "styling wardrobe"}
+}
+@media(max-width:620px){
+ #today .layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"model" "wardrobe" "styling"}
+}
+@media(prefers-reduced-motion:reduce){.closet-grid article{transition:none}}
 </style>
 </head>
 <body>
@@ -134,8 +177,17 @@ dialog::backdrop{background:#18181866}
 <div class="outfit" id="outfit"></div><div class="fitting-actions"><p class="hint" id="fittingStatus" role="status"></p><button type="button" class="quiet" id="blueDenimLook">블루 셔츠·데님 착장</button><button type="button" class="quiet" id="removeOuter" hidden>아우터 벗기기</button><button type="button" class="quiet" id="retryFitting" hidden>다시 생성</button><button type="button" class="quiet" id="linkFitting" hidden>착장 사진 연결</button></div>
 <button class="primary" id="next" type="button">다른 조합 보기 ↻</button>
 <p id="status" class="status" role="status"></p>
-</section></div>
-<section class="closet" id="closet"><div class="closet-head"><div><h2>내 옷장</h2><p class="muted" id="count"></p></div><button class="pill" type="button" data-open="itemDialog">＋ 의류 추가</button></div><div class="closet-grid" id="closetGrid"></div></section>
+</section>
+<aside class="closet-teaser" id="closetTeaser">
+ <a class="closet-teaser-link" id="closetTeaserLink" href="#closet" draggable="false"><span class="closet-teaser-title">내 옷장 <span aria-hidden="true">→</span></span><div class="closet-teaser-art" id="closetTeaserArt" aria-hidden="true"></div></a>
+</aside>
+<section class="closet" id="closet" aria-labelledby="closetHeading" hidden>
+ <a class="closet-back" href="#today">← 오늘의 코디</a>
+ <div class="closet-head"><div><h2 id="closetHeading">내 옷장</h2><p class="muted" id="count"></p></div><button class="pill" type="button" data-open="itemDialog">＋ 의류 추가</button></div>
+ <div class="closet-rail"><div class="closet-grid" id="closetGrid"></div></div>
+ <div class="closet-controls"><button class="quiet" id="closetPrev" type="button" aria-label="이전 옷 보기" aria-controls="closetGrid">←</button><button class="quiet" id="closetNext" type="button" aria-label="다음 옷 보기" aria-controls="closetGrid">→</button></div>
+</section>
+</div>
 </main>
 <dialog id="weatherDialog"><form id="weatherForm"><h2>오늘의 날씨</h2><div class="fields"><label>기온 (°C)<input name="temp" type="number" min="-50" max="60" required></label><label>습도 (%)<input name="humidity" type="number" min="0" max="100" required></label><label>하늘<select name="sky"><option>맑음</option><option>흐림</option><option>비</option><option>눈</option></select></label><label>계절<select name="season"><option>봄</option><option>여름</option><option>가을</option><option>겨울</option></select></label></div><div class="actions"><button class="quiet" type="button" data-close>취소</button><button class="primary">추천에 적용</button></div></form></dialog>
 <dialog id="modelDialog"><form id="modelForm"><h2>내 모델 등록</h2><label>모델 이름<input name="name" maxlength="24" placeholder="예: 나의 모델"></label><label>정면 전신 사진<input name="photo" type="file" accept="image/*" required></label><p class="hint">정면 전신 사진을 등록하세요.</p><div class="actions"><button class="quiet" id="resetModel" type="button">기본 모델 사용</button><button class="quiet" type="button" data-close>취소</button><button class="primary">모델 저장</button></div></form></dialog>
@@ -419,6 +471,27 @@ function renderCloset(){
   const button=itemButton(item,'item-button');button.append(piece(item),label,kind);card.append(button);return card;
  }));
 }
+const closetRail=$('closetGrid');
+function scrollCloset(direction){
+ const step=closetRail.firstElementChild?.offsetWidth||0;
+ closetRail.scrollBy({left:direction*step*2,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+}
+$('closetPrev').onclick=()=>scrollCloset(-1);
+$('closetNext').onclick=()=>scrollCloset(1);
+closetRail.addEventListener('pointermove',event=>{
+ if(event.pointerType!=='mouse')return;
+ const cursor=event.clientX-closetRail.getBoundingClientRect().left+closetRail.scrollLeft;
+ const cards=[...closetRail.children];
+ const centers=cards.map(card=>card.offsetLeft+card.offsetWidth/2);
+ for(const [index,card] of cards.entries()){
+  const offset=centers[index]-cursor;
+  const shift=Math.tanh(offset/25)*Math.exp(-((offset/100)**2))*9;
+  card.style.setProperty('--closet-shift',shift+'px');
+ }
+});
+closetRail.addEventListener('pointerleave',()=>{
+ for(const card of closetRail.children)card.style.removeProperty('--closet-shift');
+});
 const modelViews={
  front:{path:defaultPhoto,name:'정면'},
  side:{path:'assets/model-side.png',name:'옆면'},
@@ -612,8 +685,13 @@ function selectManualLook(look){
  manualLook=look;
  showingFitting=true;selectedModelView='front';render();
  if($('galleryDialog').open)$('galleryDialog').close();
- $('stage').focus({preventScroll:true});
- $('stage').scrollIntoView({block:'start'});
+ if(location.hash==='#closet'){
+  location.hash='today';
+  window.addEventListener('hashchange',()=> $('stage').focus({preventScroll:true}),{once:true});
+ }else{
+  $('stage').focus({preventScroll:true});
+  $('stage').scrollIntoView({block:'start'});
+ }
 }
 $('blueDenimLook').onclick=()=>{
  if(fittingTask||state.model)return;
@@ -872,17 +950,38 @@ navigator.permissions?.query({name:'geolocation'}).then(permission=>{
 <script>
 function showPage(){
  const section=location.hash.slice(1);
- const inStudio=section==='today'||section==='closet';
+ const inCloset=section==='closet';
+ const inStudio=section==='today'||inCloset;
+ const studio=document.getElementById('today');
  document.getElementById('home').hidden=inStudio;
- document.getElementById('today').hidden=!inStudio;
+ studio.hidden=!inStudio;
+ studio.dataset.view=inCloset?'closet':'today';
+ for(const selector of ['.intro','.stage','.panel','#closetTeaser'])studio.querySelector(selector).hidden=inCloset;
+ document.getElementById('closet').hidden=!inCloset;
+
  document.querySelectorAll('header nav a').forEach(link=>{
   if(link.hash===location.hash)link.setAttribute('aria-current','location');
   else link.removeAttribute('aria-current');
  });
- if(section==='closet')requestAnimationFrame(()=>document.getElementById('closet').scrollIntoView());
- else window.scrollTo(0,0);
+ window.scrollTo(0,0);
 }
 const landingRack=document.querySelector('.landing-rack');
+const teaserLink=document.getElementById('closetTeaserLink');
+const teaserRack=landingRack.cloneNode(true);
+teaserRack.removeAttribute('tabindex');
+teaserRack.removeAttribute('aria-label');
+teaserRack.removeAttribute('aria-describedby');
+document.getElementById('closetTeaserArt').append(teaserRack);
+let teaserArmed=false;
+teaserLink.addEventListener('pointerleave',()=>{teaserArmed=false;});
+teaserLink.addEventListener('pointermove',event=>{
+ if(event.pointerType!=='mouse')return;
+ const art=document.getElementById('closetTeaserArt').getBoundingClientRect();
+ if(event.clientY<art.top||event.clientY>art.bottom){teaserArmed=false;return;}
+ const position=(event.clientX-art.left)/art.width;
+ if(position<.55)teaserArmed=true;
+ if(teaserArmed&&position>=.86){teaserArmed=false;location.hash='closet';}
+});
 const rackGarments=[...landingRack.querySelectorAll('.rack-garment')];
 const rackPositions=rackGarments.map(garment=>parseFloat(garment.style.getPropertyValue('--rack-position')));
 let rackCursor=50;
