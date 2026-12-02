@@ -156,6 +156,15 @@ dialog::backdrop{background:#18181866}
 @media(prefers-reduced-motion:reduce){.operation-spinner{animation:none}}
 .stage[data-photo-unavailable] .model-photo,.stage[data-photo-loading] .model-photo{visibility:hidden}
 .model-empty{position:absolute;top:50%;left:50%;width:80%;margin:0;transform:translate(-50%,-50%);text-align:center;color:var(--muted);font-size:14px}
+#saveLook[aria-pressed=true]{border-color:#777;background:#f3f3f3}
+.saved-looks{margin:16px 0 12px;padding-top:14px;border-top:1px solid var(--line)}
+.saved-looks h3{margin:0 0 10px;font-size:21px}
+.saved-looks-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:10px}
+.saved-look-card{min-width:0;padding:0;overflow:hidden;border:1px solid var(--line);border-radius:9px;background:#fff;text-align:left}
+.saved-look-preview{display:grid;place-items:center;min-height:126px;background:#f8f8f8}
+.saved-look-preview>img{display:block;width:100%;height:152px;object-fit:contain}
+.saved-look-pieces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;width:100%;padding:5px}
+.saved-look-card strong{display:block;padding:8px 10px;font-size:12px;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -211,12 +220,17 @@ dialog::backdrop{background:#18181866}
 <div class="fields"><label>오늘의 일정<select id="occasion"><option value="daily">일상 · 가벼운 외출</option><option value="office">출근 · 격식 있는 자리</option><option value="date">데이트 · 약속</option><option value="active">산책 · 활동적인 날</option></select></label><label>원하는 분위기<select id="mood"><option value="minimal">미니멀</option><option value="street">스트리트</option><option value="classic">클래식</option><option value="soft">부드러운 무드</option></select></label></div>
 <form class="styling-note" id="noteForm"><label for="stylingNote"><span>오늘의 요청 <small>선택</small></span><textarea id="stylingNote" rows="2" maxlength="240" placeholder="예: 오늘은 엔비디아 면접이 있어. 차분하고 단정하게 입고 싶어."></textarea></label><div class="note-tools"><div class="note-presets" aria-label="입력 예시"><button class="quiet" type="button" data-note="오늘은 발표가 있어. 깔끔하고 자신감 있는 분위기로 입고 싶어.">발표</button><button class="quiet" type="button" data-note="오늘은 상견례가 있어. 차분하고 단정하게 입고 싶어.">상견례</button><button class="quiet" type="button" data-note="오늘은 면접이 있어. 격식 있게 입고 싶어.">면접</button></div><div class="note-actions"><button class="quiet" type="button" id="clearNote" hidden>지우기</button><button class="primary" type="submit">요청 반영</button></div></div><span class="note-result" id="noteResult" role="status" hidden></span></form>
 <div class="look-title"><h2 id="lookHeading">오늘의 추천</h2><span class="eyebrow" id="lookNumber" aria-live="polite"></span></div>
-<div class="outfit" id="outfit"></div><div class="fitting-actions"><p class="hint" id="fittingStatus" role="status"></p><button type="button" class="quiet" id="removeOuter" hidden>아우터 벗기기</button></div>
+<div class="outfit" id="outfit"></div><div class="fitting-actions"><p class="hint" id="fittingStatus" role="status"></p><button type="button" class="quiet" id="saveLook" aria-pressed="false">코디 저장</button><button type="button" class="quiet" id="removeOuter" hidden>아우터 벗기기</button></div>
 <button class="primary" id="next" type="button">추천 조합 보기 ↻</button>
 <p id="status" class="status" role="status"></p>
 </section>
 <aside class="closet-teaser" id="closetTeaser">
  <a class="closet-teaser-link" id="closetTeaserLink" href="#closet" draggable="false"><span class="closet-teaser-title">내 옷장 <span aria-hidden="true">→</span></span><div class="closet-teaser-art" id="closetTeaserArt" aria-hidden="true"></div></a>
+ <section class="saved-looks" aria-labelledby="savedLooksHeading">
+  <h3 id="savedLooksHeading">저장한 코디</h3>
+  <p class="hint" id="savedLooksEmpty">피팅룸에서 코디를 저장하면 여기에 표시돼요.</p>
+  <div class="saved-looks-grid" id="savedLooksGrid"></div>
+ </section>
 </aside>
 <section class="closet" id="closet" aria-labelledby="closetHeading" hidden>
  <a class="closet-back" href="#today">← 오늘의 코디</a>
@@ -323,7 +337,7 @@ try {
  });
 } catch {}
 if(!saved)try{saved=JSON.parse(localStorage.getItem('ondo-v1'));}catch{}
-const state={items:[],model:null,occasion:'daily',mood:'minimal',manual:{},notes:{},fittings:{},fittingViews:{},innerTopEdits:{},...saved};
+const state={items:[],model:null,occasion:'daily',mood:'minimal',manual:{},notes:{},fittings:{},fittingViews:{},innerTopEdits:{},savedLooks:[],...saved};
 let selectedDate=dateKey(), weatherSource='예시 날씨', weatherLocation=null, weatherRequest=null;
 const exampleWeather=key=>({temp:16,humidity:54,sky:'맑음',season:seasonOf(key)});
 if(saved?.weather&&!saved.manual)state.manual[selectedDate]=saved.weather;
@@ -348,7 +362,7 @@ state.items.push(...missingPhotographedItems);
 state.newRecommendationItems??=state.items.filter(item=>!photographedItems.has(item.id)).map(item=>item.id);
 const newRecommendationItems=new Set(state.newRecommendationItems), revealedNewItems=new Set();
 function save(){
- const data={items:state.items,model:state.model,occasion:state.occasion,mood:state.mood,manual:state.manual,notes:state.notes,fittings:state.fittings,fittingViews:state.fittingViews,innerTopEdits:state.innerTopEdits,newRecommendationItems:[...newRecommendationItems]};
+ const data={items:state.items,model:state.model,occasion:state.occasion,mood:state.mood,manual:state.manual,notes:state.notes,fittings:state.fittings,fittingViews:state.fittingViews,innerTopEdits:state.innerTopEdits,savedLooks:state.savedLooks,newRecommendationItems:[...newRecommendationItems]};
  const report=()=>$('status').textContent='저장 공간을 사용할 수 없어 이번 변경은 현재 화면에만 적용됩니다.';
  try{
   if(db){
@@ -538,7 +552,7 @@ function styleDistance(a,b){
  }
  return distance;
 }
-let recommendationRun='', shownRecommendations=new Set(), recentRecommendations=[], featuredRecommendation=null;
+let recommendationRun='', shownRecommendations=new Set(), recentRecommendations=[], featuredRecommendation=null, recommendationTurn=0;
 function nextRecommendation(list,current){
  const run=JSON.stringify(list.map(look=>look.key));
  if(run!==recommendationRun){
@@ -556,7 +570,14 @@ function nextRecommendation(list,current){
   available=alternatives;
  }
  const fresh=available.filter(look=>look.items.some(item=>newRecommendationItems.has(item.id)&&!revealedNewItems.has(item.id)));
+ recommendationTurn++;
  if(fresh.length)available=fresh;
+ else if(recommendationTurn%4===0){
+  const savedKeys=new Set(state.savedLooks.map(entry=>JSON.stringify(entry.ids)));
+  const recentKeys=new Set(recentRecommendations.map(outfitItemsKey));
+  const saved=alternatives.filter(look=>savedKeys.has(look.key)&&!recentKeys.has(look.key)&&look.score>=available[0].score-10);
+  if(saved.length)available=saved;
+ }
  const minimum=available[0].score-9;
  let target, best=-Infinity;
  for(const look of available){
@@ -572,6 +593,8 @@ function nextRecommendation(list,current){
 }
 function looks(){
  const weights=new Map(state.items.map(item=>[item.id,score(item)]));
+ const savedKeys=new Set(state.savedLooks.map(entry=>JSON.stringify(entry.ids)));
+ const savedIds=new Set(state.savedLooks.flatMap(entry=>entry.ids));
  const rank=category=>{
   if(lockedItems.has(category))return [lockedItems.get(category)];
   const ranked=state.items.filter(item=>item.category===category).sort((a,b)=>weights.get(b.id)-weights.get(a.id));
@@ -589,7 +612,7 @@ function looks(){
  const preferred={상견례:'meeting',면접:'tailored',발표:'tailored',약속:'denim'}[appliedContext.event];
  const preferredKey=preferred?outfitItemsKey(sampleLooks.find(look=>look.id===preferred)):null;
  const preferredOuter=cold||appliedContext.formal===2;
- const hats=lockedItems.has('hat')||state.items.every(item=>item.category==='hat')||occasion!=='office'&&(mood==='street'||occasion==='active'||temp<9||state.items.some(item=>item.category==='hat'&&newRecommendationItems.has(item.id))||featuredRecommendation?.items.some(item=>item.category==='hat'));
+ const hats=lockedItems.has('hat')||state.items.every(item=>item.category==='hat')||occasion!=='office'&&(mood==='street'||occasion==='active'||temp<9||state.items.some(item=>item.category==='hat'&&newRecommendationItems.has(item.id))||featuredRecommendation?.items.some(item=>item.category==='hat')||state.items.some(item=>item.category==='hat'&&savedIds.has(String(item.id))));
  const formal=appliedContext.formal===2||occasion==='office'&&appliedContext.formal==null;
  const {requestedMoods,avoidedMoods}=appliedContext;
  const dressyDate=formal||(requestedMoods.length?requestedMoods:[mood]).some(style=>['classic','romantic','polished'].includes(style));
@@ -624,6 +647,7 @@ function looks(){
    const match=combos.find(look=>look.items.some(item=>item.id===id));
    if(match)selected.add(match);
   }
+  for(const candidate of combos)if(savedKeys.has(candidate.key))selected.add(candidate);
   const featured=combos.find(look=>look.key===featuredRecommendation?.key);
   if(featured)selected.add(featured);
   return [...selected].sort((a,b)=>b.score-a.score);
@@ -634,6 +658,51 @@ function looks(){
 function outfitItemsKey(look){
  return JSON.stringify(look.items.map(item=>String(item.id)).sort());
 }
+function updateSaveLook(){
+ const button=$('saveLook');
+ const key=currentLook?outfitItemsKey(currentLook):'';
+ const saved=state.savedLooks.some(entry=>JSON.stringify(entry.ids)===key);
+ button.disabled=!currentLook?.items.length||!!fittingTask;
+ button.setAttribute('aria-pressed',String(saved));
+ button.textContent=saved?'코디 저장됨':'코디 저장';
+}
+function renderSavedLooks(){
+ const itemsById=new Map(state.items.map(item=>[String(item.id),item]));
+ const cards=[];
+ for(const entry of state.savedLooks){
+  const items=entry.ids.map(id=>itemsById.get(id));
+  if(items.some(item=>!item)||!items.length)continue;
+  const order=['top','bottom','shoes','outer','hat'];
+  items.sort((a,b)=>order.indexOf(a.category)-order.indexOf(b.category));
+  const look={items,modelKey:modelKey()};
+  const card=document.createElement('button'),preview=document.createElement('div'),label=document.createElement('strong');
+  card.type='button';card.className='saved-look-card';
+  preview.className='saved-look-preview';
+  const photo=fittingPhoto(look);
+  if(photo){
+   const image=document.createElement('img');image.src=photo;image.alt='';image.loading='lazy';
+   preview.append(image);
+  }else{
+   const pieces=document.createElement('div');pieces.className='saved-look-pieces';
+   pieces.append(...items.map(piece));preview.append(pieces);
+  }
+  label.textContent=items.map(item=>item.name).join(' · ');
+  card.append(preview,label);
+  card.onclick=()=>selectManualLook(look);
+  cards.push(card);
+ }
+ $('savedLooksGrid').replaceChildren(...cards);
+ $('savedLooksEmpty').hidden=!!cards.length;
+}
+$('saveLook').onclick=()=>{
+ if(!currentLook?.items.length||fittingTask)return;
+ const ids=JSON.parse(outfitItemsKey(currentLook));
+ const key=JSON.stringify(ids);
+ const existing=state.savedLooks.findIndex(entry=>JSON.stringify(entry.ids)===key);
+ if(existing>=0)state.savedLooks.splice(existing,1);
+ else state.savedLooks.unshift({ids});
+ save();updateSaveLook();renderSavedLooks();
+};
 function piece(item){
  const block=document.createElement('div');block.className='swatch';
  const photos=photosOf(item);
@@ -729,6 +798,7 @@ function renderCloset(){
   groups.push(group);
  }
  $('closetGrid').replaceChildren(...groups);
+ renderSavedLooks();
  const teaser=$('closetTeaserArt');
  const track=document.createElement('div');
  track.className='closet-track';
@@ -1085,6 +1155,7 @@ async function generateSelectedFitting(look,replace=false){
   if(!status?.configured)throw new Error(status?'착장 생성이 아직 설정되지 않았어요.':'WORN WELL 로컬 서버에 연결해 주세요.');
   const photo=await createFittingPhoto(look.edit);
   state.fittings[key]=photo;
+  renderSavedLooks();
   delete state.fittingViews[key];
   if(isInnerTopEdit(look.edit.item,look.edit.baseItems))state.innerTopEdits[key]=2;
   look.repairInnerTop=false;
@@ -1171,6 +1242,7 @@ function renderPreview(){
  empty.hidden=visible||generating;
  empty.textContent=photoError?'착장을 적용하지 못했어요.':'아직 착장 사진이 없어요.';
  $('wearItem').disabled=!!fittingTask;
+ updateSaveLook();
  const wearResult=$('wearResult');
  wearResult.hidden=!visible||!manualLook?.selectedItem;
  if(!wearResult.hidden){
@@ -1218,6 +1290,7 @@ async function generateOutfitPhoto(look,removalFrom=null){
   const removalSource=removalFrom&&status.outerRemoval?fittingPhoto(removalFrom):null;
   const operation=removalSource?'removeOuter':'outfit';
   state.fittings[key]=await generateWardrobeImage(operation,[removalSource||state.model?.photo||defaultPhoto,...photos],1440);
+  renderSavedLooks();
   for(const item of look.items)newRecommendationItems.delete(item.id);
   save();
  }catch(error){
