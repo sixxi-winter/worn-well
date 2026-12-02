@@ -200,10 +200,10 @@ dialog::backdrop{background:#18181866}
 <section class="panel" aria-labelledby="lookHeading">
 <div class="weather"><div><span id="weatherSource">예시 날씨</span><b id="temp"></b></div><span id="weatherDetails"></span><div class="weather-tools"><button type="button" id="locate">◎ 내 위치</button><button type="button" data-open="weatherDialog">직접 입력</button></div></div>
 <div class="fields"><label>오늘의 일정<select id="occasion"><option value="daily">일상 · 가벼운 외출</option><option value="office">출근 · 격식 있는 자리</option><option value="date">데이트 · 약속</option><option value="active">산책 · 활동적인 날</option></select></label><label>원하는 분위기<select id="mood"><option value="minimal">미니멀</option><option value="street">스트리트</option><option value="classic">클래식</option><option value="soft">부드러운 무드</option></select></label></div>
-<form class="styling-note" id="noteForm"><label for="stylingNote"><span>오늘의 요청 <small>선택</small></span><textarea id="stylingNote" rows="2" maxlength="240" placeholder="예: 오늘은 엔비디아 면접이 있어. 차분하고 단정하게 입고 싶어."></textarea></label><div class="note-tools"><div class="note-presets" aria-label="입력 예시"><button class="quiet" type="button" data-note="오늘은 발표가 있어. 깔끔하고 자신감 있는 분위기로 입고 싶어.">발표</button><button class="quiet" type="button" data-note="오늘은 상견례가 있어. 차분하고 단정하게 입고 싶어.">상견례</button><button class="quiet" type="button" data-note="오늘은 면접이 있어. 격식 있게 입고 싶어.">면접</button></div><div class="note-actions"><button class="quiet" type="button" id="clearNote" hidden>지우기</button><button class="primary" type="submit">요청 반영</button></div></div></form>
+<form class="styling-note" id="noteForm"><label for="stylingNote"><span>오늘의 요청 <small>선택</small></span><textarea id="stylingNote" rows="2" maxlength="240" placeholder="예: 오늘은 엔비디아 면접이 있어. 차분하고 단정하게 입고 싶어."></textarea></label><div class="note-tools"><div class="note-presets" aria-label="입력 예시"><button class="quiet" type="button" data-note="오늘은 발표가 있어. 깔끔하고 자신감 있는 분위기로 입고 싶어.">발표</button><button class="quiet" type="button" data-note="오늘은 상견례가 있어. 차분하고 단정하게 입고 싶어.">상견례</button><button class="quiet" type="button" data-note="오늘은 면접이 있어. 격식 있게 입고 싶어.">면접</button></div><div class="note-actions"><button class="quiet" type="button" id="clearNote" hidden>지우기</button><button class="primary" type="submit">요청 반영</button></div></div><span class="note-result" id="noteResult" role="status" hidden></span></form>
 <div class="look-title"><h2 id="lookHeading">오늘의 추천</h2><span class="eyebrow" id="lookNumber" aria-live="polite"></span></div>
 <div class="outfit" id="outfit"></div><div class="fitting-actions"><p class="hint" id="fittingStatus" role="status"></p><button type="button" class="quiet" id="blueDenimLook">블루 셔츠·데님 착장</button><button type="button" class="quiet" id="removeOuter" hidden>아우터 벗기기</button><button type="button" class="quiet" id="retryFitting" hidden>다시 생성</button><button type="button" class="quiet" id="linkFitting" hidden>착장 사진 연결</button></div>
-<button class="primary" id="next" type="button">다른 조합 보기 ↻</button>
+<button class="primary" id="next" type="button">추천 조합 보기 ↻</button>
 <p id="status" class="status" role="status"></p>
 </section>
 <aside class="closet-teaser" id="closetTeaser">
@@ -227,7 +227,7 @@ dialog::backdrop{background:#18181866}
 (async () => {
 const $ = id => document.getElementById(id);
 const categories = {top:'상의',bottom:'하의',shoes:'신발',hat:'모자',outer:'아우터'};
-const moods = {minimal:'미니멀',street:'스트리트',classic:'클래식',soft:'부드러운'};
+const moods = {minimal:'미니멀',street:'스트리트',classic:'클래식',soft:'부드러운',cute:'귀여운 분위기',casual:'편안한 분위기',romantic:'로맨틱',chic:'시크',polished:'세련된 분위기',retro:'빈티지',sporty:'스포티',bold:'포인트 있는 분위기'};
 const defaultPhoto='assets/fitting-model.png';
 const photographedLooks=[
  ['tailored',2,'classic',[
@@ -320,6 +320,36 @@ function save(){
   } else localStorage.setItem('ondo-v1',JSON.stringify(data));
  }catch{report();}
 }
+const styleExpressions={
+ cute:/귀엽|귀여|귀요미|사랑스럽|사랑스러|러블리|깜찍|발랄|상큼|앙증|아기자기|소녀스/.source,
+ romantic:/로맨틱|청순|여리여리|페미닌|우아|드레시|여성스/.source,
+ polished:/세련|고급스럽|고급스러|고급진|도회적|부티|엘레강스|올드\s*머니/.source,
+ chic:/시크|쿨해|쿨하게|모던|도시적|카리스마|매니시/.source,
+ casual:/편하게|편한|편안|캐주얼|꾸안꾸|꾸민\s*듯\s*안\s*꾸민|자연스러/.source,
+ street:/스트리트|힙하|힙한|힙하게|스웨그|길거리\s*패션/.source,
+ classic:/클래식|포멀|격식\s*있|정석|정통|테일러드|프레피/.source,
+ soft:/부드럽|부드러|따뜻한\s*분위기|포근|차분한\s*색|은은|온화/.source,
+ minimal:/미니멀|깔끔|차분|심플|담백|단정|수수|군더더기\s*없|정갈/.source,
+ retro:/빈티지|레트로|복고|뉴트로|아메카지/.source,
+ sporty:/스포티|애슬레저|활동적|운동복\s*느낌|경쾌/.source,
+ bold:/개성\s*있|강렬|튀게|화려|과감|유니크|눈에\s*띄|포인트\s*(있|주)/.source
+};
+function requestedStyles(text){
+ const hits=[];
+ for(const [style,pattern] of Object.entries(styleExpressions)){
+  for(const match of text.matchAll(new RegExp(pattern,'g'))){
+   const before=text.slice(Math.max(0,match.index-12),match.index);
+   const after=text.slice(match.index+match[0].length,match.index+match[0].length+17);
+   const negated=/(?:안|(?:전혀|별로)\s*)\s*$/.test(before)||
+    /^(?:게|한|하|하진|하지|진|지|한\s*건|한\s*느낌|은|는|한\s*스타일|함|하게)?\s*(?:않|말고|빼|제외|없이|싫)/.test(after);
+   hits.push({style,index:match.index,negated});
+  }
+ }
+ hits.sort((a,b)=>a.index-b.index);
+ const latest=new Map(hits.map(hit=>[hit.style,hit]));
+ const active=hits.filter(hit=>latest.get(hit.style)===hit);
+ return {wanted:active.filter(hit=>!hit.negated).map(hit=>hit.style),avoided:active.filter(hit=>hit.negated).map(hit=>hit.style)};
+}
 function stylingContext(note=''){
  const text=note.normalize('NFKC').toLowerCase();
  const tech=/(엔\s*비디아|nvidia|테크|it\s*기업|개발자|스타트업)/i.test(text);
@@ -332,14 +362,10 @@ function stylingContext(note=''){
   [/산책|운동|등산|러닝/,'활동','active',0,'street'],
   [/미팅|회의|출근/,'업무','office',1,'minimal']
  ].find(([pattern])=>pattern.test(text));
- const style=[
-  [/스트리트|힙하게/,'street'],
-  [/클래식|포멀|격식\s*있/,'classic'],
-  [/부드럽|부드러|따뜻한\s*분위기|포근한/,'soft'],
-  [/미니멀|깔끔|차분|심플|담백|단정/,'minimal']
- ].find(([pattern])=>pattern.test(text));
- const relaxed=/편하게|편한|캐주얼|격식\s*(없이|없는)|너무\s*격식/.test(text);
- const formal=event?.[3] ?? (/격식\s*있|정장|포멀/.test(text)?2:relaxed?0:/단정/.test(text)?1:undefined);
+ const {wanted,avoided}=requestedStyles(text);
+ const relaxed=wanted.includes('casual')||/격식\s*(없이|없는)/.test(text);
+ const formal=/격식\s*있|정장|포멀/.test(text)&&!avoided.includes('classic')?2:
+  relaxed?0:/단정/.test(text)?1:event?.[3];
  const categoriesWanted=[
   [/셔츠/,/셔츠/], [/슬랙스/,/슬랙스/], [/데님|청바지/,/데님|청바지/],
   [/운동화|스니커즈/,/운동화|스니커즈/], [/로퍼/,/로퍼/],
@@ -355,20 +381,60 @@ function stylingContext(note=''){
   const name=item.name.normalize('NFKC').toLowerCase();
   return name.trim().length>2&&text.includes(name);
  });
- return {namedItems,event:event?.[1],occasion:event?.[2],formal,mood:style?.[1]??event?.[4],categoriesWanted,
+ return {namedItems,event:event?.[1],occasion:event?.[2],formal,mood:wanted[0]??(avoided.includes(event?.[4])?undefined:event?.[4]),requestedMoods:wanted,avoidedMoods:avoided,categoriesWanted,
   avoidWhite:event?.[1]==='결혼식'};
 }
 let appliedContext=stylingContext(state.notes[selectedDate]);
 function noteFeedback(){
- $('clearNote').hidden=!state.notes[selectedDate]&&!$('stylingNote').value;
+ const savedNote=state.notes[selectedDate];
+ $('clearNote').hidden=!savedNote&&!$('stylingNote').value;
+ const {event,requestedMoods,avoidedMoods,categoriesWanted,namedItems}=appliedContext;
+ const recognized=[event==='약속'&&/데이트/.test(savedNote||'')?'데이트':event,...requestedMoods.map(style=>moods[style]),...avoidedMoods.map(style=>moods[style]+' 제외'),
+  ...categoriesWanted.map(pref=>pref.label+(pref.excluded?' 제외':'')),...namedItems.map(item=>item.name)].filter(Boolean);
+ const feedback=$('noteResult');
+ feedback.hidden=!savedNote;
+ feedback.textContent=recognized.length?[...new Set(recognized)].join(' · '):'반영할 일정, 분위기 또는 옷을 찾지 못했어요.';
 }
 function applyNote(value){
  const trimmed=value.trim();
+ const normalize=text=>text.normalize('NFKC').toLowerCase().replace(/\s+/g,' ').trim();
+ if(trimmed&&normalize(trimmed)===normalize(state.notes[selectedDate]||'')){
+  advanceRecommendation();
+  return;
+ }
  if(trimmed)state.notes[selectedDate]=trimmed;else delete state.notes[selectedDate];
  appliedContext=stylingContext(trimmed);
+ recommendationRun='';
  $('stylingNote').value=trimmed;
  index=0;manualLook=null;noteFeedback();
  save();render();
+}
+function cuteStyleScore({top,bottom,shoes,jacket}){
+ const playfulTop=top?.id==='denim-0'||/니트|가디건|리본|프릴|파스텔/.test(top?.name||'');
+ const softTop=playfulTop||top?.id==='meeting-1';
+ const skirt=bottom?.id==='meeting-2'||/스커트|치마/.test(bottom?.name||'');
+ const lightShoes=shoes?.id==='meeting-3'||shoes?.id==='denim-2'||/메리제인|플랫/.test(shoes?.name||'');
+ const softOuter=jacket?.id==='meeting-0'||/가디건|트위드/.test(jacket?.name||'');
+ return (playfulTop?11:softTop?4:0)+(skirt?5:0)+(lightShoes?3:0)+(softOuter?3:0)
+  +(softTop&&skirt?3:0)-(jacket?.id==='tailored-0'?4:0);
+}
+const styleDetails={
+ romantic:/스커트|치마|슬링백|트위드|블라우스|프릴|리본/,
+ polished:/테일러드|핀턱|슬랙스|트위드|로퍼|슬링백/,
+ chic:/차콜|블랙|테일러드|롱부츠|로퍼|가죽/,
+ casual:/데님|스니커즈|니트|가디건|쇼츠/,
+ street:/와이드|데님|부츠|스니커즈|모자|가죽/,
+ classic:/셔츠|슬랙스|핀턱|재킷|로퍼|트위드/,
+ soft:/아이보리|베이지|크림|니트|가디건|블라우스/,
+ minimal:/블랙|아이보리|차콜|슬랙스|핀턱|로퍼/,
+ retro:/트위드|데님|플리츠|브라운|코듀로이|로퍼/,
+ sporty:/스니커즈|운동화|데님|쇼츠|후드|모자/,
+ bold:/롱부츠|가죽|와이드|트위드|레드|패턴|프린트/
+};
+function outfitStyleScore(style,outfit,items){
+ if(style==='cute')return cuteStyleScore(outfit);
+ const pattern=styleDetails[style];
+ return items.reduce((sum,item)=>sum+(pattern?.test(item.name)?2.4:0)+(item.mood===style?1.4:0),0);
 }
 function score(item){
  const {temp,humidity,sky,season}=state.weather;
@@ -392,7 +458,9 @@ const stylePairings=new Map([
  ['tailored-1|tailored-2',4],['meeting-1|meeting-2',4],['meeting-1|tailored-2',3],
  ['denim-1|denim-2',3],['tailored-2|tailored-3',4],['meeting-2|meeting-3',4],
  ['meeting-2|original-2',3],['original-1|original-2',4],
- ['tailored-0|tailored-2',4],['meeting-0|meeting-1',3],['meeting-0|meeting-2',3]
+ ['tailored-0|tailored-2',4],['meeting-0|meeting-1',3],['meeting-0|meeting-2',3],
+ ['denim-1|tailored-3',3],['denim-1|meeting-0',2],['meeting-3|tailored-2',3],
+ ['denim-0|tailored-2',2],['meeting-2|tailored-3',2],['tailored-0|tailored-1',3]
 ]);
 function pairingScore(items){
  let total=0;
@@ -400,6 +468,67 @@ function pairingScore(items){
   total+=stylePairings.get([items[i].id,items[j].id].sort().join('|'))||0;
  }
  return total;
+}
+function relaxedDateScore({top,bottom,shoes,jacket},sweet){
+ const denim=bottom?.id==='denim-1'||/데님|청바지/.test(bottom?.name||'');
+ const freshTop=top?.id==='tailored-1'||/블루 셔츠|파스텔|스트라이프/.test(top?.name||'');
+ const knit=top?.id==='denim-0'||/니트|가디건/.test(top?.name||'');
+ const cleanShoes=shoes?.id==='denim-2'||shoes?.id==='tailored-3';
+ return (denim?8:0)+(freshTop&&!sweet?5:0)+(knit&&sweet?5:0)+(cleanShoes?3:0)
+  -(jacket?.id==='meeting-0'&&!denim?6:0)-(jacket?.id==='tailored-0'&&bottom?.id==='tailored-2'?7:0);
+}
+function isSuitableOutfit({top,bottom,shoes,jacket,hat,formal}){
+ const shorts=bottom?.id==='original-1'||/쇼츠|반바지|shorts/i.test(bottom?.name||'');
+ const trainers=shoes?.id==='denim-2'||/스니커즈|운동화|러닝화|sneakers/i.test(shoes?.name||'');
+ const slingbacks=shoes?.id==='meeting-3';
+ if(formal&&(shorts||trainers||hat||bottom?.id==='denim-1'))return false;
+ if(jacket?.id==='meeting-0'&&shorts)return false;
+ if(jacket?.id==='tailored-0'&&shorts&&(trainers||slingbacks))return false;
+ if(bottom?.id==='meeting-2'&&trainers&&(jacket||top?.id==='tailored-1'))return false;
+ return !(shorts&&slingbacks&&top?.id==='denim-0');
+}
+const outfitSlots={top:5,bottom:6,outer:5,shoes:2,hat:1};
+function styleDistance(a,b){
+ const prev=new Map(a.items.map(item=>[item.category,item]));
+ const next=new Map(b.items.map(item=>[item.category,item]));
+ let distance=0;
+ for(const [category,weight] of Object.entries(outfitSlots)){
+  const from=prev.get(category),to=next.get(category);
+  if(from?.id===to?.id)continue;
+  distance+=weight;
+  if(category!=='shoes'&&from&&to&&from.color!==to.color)distance+=1;
+ }
+ return distance;
+}
+let recommendationRun='', shownRecommendations=new Set(), recentRecommendations=[];
+function nextRecommendation(list,current){
+ const run=JSON.stringify(list.map(look=>look.key));
+ if(run!==recommendationRun){
+  recommendationRun=run;
+  shownRecommendations=new Set();
+  recentRecommendations=[];
+ }
+ const currentKey=outfitItemsKey(current);
+ shownRecommendations.add(currentKey);
+ const alternatives=list.filter(look=>!look.unrecommended&&look.key!==currentKey);
+ if(!alternatives.length)return null;
+ let available=alternatives.filter(look=>!shownRecommendations.has(look.key));
+ if(!available.length){
+  shownRecommendations=new Set([currentKey]);
+  available=alternatives;
+ }
+ const minimum=available[0].score-9;
+ let target, best=-Infinity;
+ for(const look of available){
+  if(look.score<minimum)break;
+  const distance=styleDistance(current,look);
+  const recent=recentRecommendations.length?Math.min(...recentRecommendations.map(prev=>styleDistance(prev,look))):0;
+  const priority=look.score+distance*.88+recent*.3;
+  if(priority>best){best=priority;target=look;}
+ }
+ shownRecommendations.add(target.key);
+ recentRecommendations=[current,...recentRecommendations].slice(0,2);
+ return target;
 }
 function looks(){
  const weights=new Map(state.items.map(item=>[item.id,score(item)]));
@@ -417,7 +546,11 @@ function looks(){
  const preferredKey=preferred?outfitItemsKey(sampleLooks.find(look=>look.id===preferred)):null;
  const preferredOuter=cold||appliedContext.formal===2;
  const hats=lockedItems.has('hat')||state.items.every(item=>item.category==='hat')||occasion!=='office'&&(mood==='street'||occasion==='active'||temp<9);
- const combos=[];
+ const formal=appliedContext.formal===2||occasion==='office'&&appliedContext.formal==null;
+ const {requestedMoods,avoidedMoods}=appliedContext;
+ const dressyDate=formal||(requestedMoods.length?requestedMoods:[mood]).some(style=>['classic','romantic','polished'].includes(style));
+ const relaxedDate=occasion==='date'&&!dressyDate;
+ const combos=[],fallback=[];
  for(const top of required('top'))for(const bottom of required('bottom'))for(const shoes of required('shoes')){
   for(const jacket of optional('outer'))for(const hat of hats?optional('hat'):[null]){
    const items=[top,bottom,shoes,jacket,hat].filter(Boolean);
@@ -427,19 +560,23 @@ function looks(){
    const average=items.reduce((sum,item)=>sum+weights.get(item.id),0)/items.length;
    const weatherFit=jacket?(preferredOuter?3:-3):preferredOuter?-2:1;
    const photographed=!!fittingPhoto(look);
-   combos.push({items,key,score:average+pairingScore(items)*.7+weatherFit+(key===preferredKey?12:0)+(photographed?9:0)-(hat ? .8 : 0)});
+   const outfit={top,bottom,shoes,jacket};
+   const dateBonus=relaxedDate?relaxedDateScore(outfit,mood==='cute'||requestedMoods.includes('cute')):0;
+   const styleBonus=requestedMoods.reduce((sum,style,i)=>sum+outfitStyleScore(style,outfit,items)/(1+i*.65),0)
+    -avoidedMoods.reduce((sum,style)=>sum+outfitStyleScore(style,outfit,items)*.7,0);
+   const eventBonus=key===preferredKey?(relaxedDate||requestedMoods.length||avoidedMoods.length?2:12):0;
+   const candidate={items,key,score:average+pairingScore(items)*1.1+weatherFit+eventBonus+dateBonus+styleBonus+(photographed?9:0)-(hat ? .8 : 0)};
+   const excluded=appliedContext.categoriesWanted.some(pref=>pref.excluded&&items.some(item=>pref.item.test(item.name)&&lockedItems.get(item.category)?.id!==item.id));
+   const dressyPair=relaxedDate&&jacket?.id==='meeting-0'&&bottom?.id==='meeting-2'
+    &&!(lockedItems.has('outer')&&lockedItems.has('bottom'));
+   if(!excluded&&!dressyPair&&isSuitableOutfit({top,bottom,shoes,jacket,hat,formal}))combos.push(candidate);
+   else fallback.push(candidate);
   }
  }
  combos.sort((a,b)=>b.score-a.score);
- // Rotate through different top and bottom pairings before repeating one with different shoes.
- const families=new Map();
- for(const look of combos){
-  const family=outfitItemsKey({items:look.items.filter(item=>item.category==='top'||item.category==='bottom')});
-  if(!families.has(family))families.set(family,look);
- }
- const lead=combos[0]?.score??0;
- const first=[...families.values()].filter(look=>look.score>=lead-12);
- return [...first,...combos.filter(look=>!first.includes(look))].slice(0,144);
+ if(combos.length)return combos.slice(0,144);
+ fallback.sort((a,b)=>b.score-a.score);
+ return [{...(fallback[0]||{items:[],key:'[]'}),unrecommended:true}];
 }
 function outfitItemsKey(look){
  return JSON.stringify(look.items.map(item=>String(item.id)).sort());
@@ -949,7 +1086,7 @@ function renderPreview(){
  $('removeOuter').hidden=!!pendingPreview||withoutOuter.length===shownItems.length||!fittingPhoto({items:withoutOuter});
  $('linkFitting').hidden=!currentLook||!!fitting||generating;
  const missing=currentLook&&!currentLook.photo?['top','bottom','shoes'].filter(cat=>!currentLook.items.some(item=>item.category===cat)):[];
- $('fittingStatus').textContent=[missing.length?`옷장에 ${missing.map(cat=>categories[cat]).join('·')}가 필요해요.`:'',!fitting&&!generating?(manualLook?.editError||(manualLook?'현재 조합의 착장 사진을 연결하면 이어서 입혀볼 수 있어요.':'연결된 착장 사진이 없어요.')):''].filter(Boolean).join(' ');
+ $('fittingStatus').textContent=[currentLook.unrecommended?'현재 조건에 맞는 추천 조합이 없어요.':'',missing.length?`옷장에 ${missing.map(cat=>categories[cat]).join('·')}가 필요해요.`:'',!fitting&&!generating?(manualLook?.editError||(manualLook?'현재 조합의 착장 사진을 연결하면 이어서 입혀볼 수 있어요.':'연결된 착장 사진이 없어요.')):''].filter(Boolean).join(' ');
 }
 $('linkFitting').onclick=()=>{
  const form=$('fittingForm');form.reset();form.dataset.key=fittingKey(currentLook);
@@ -967,10 +1104,10 @@ function render(){
  const supportsBlueDenim=!state.model&&look.items.some(item=>item.id==='tailored-1')&&look.items.some(item=>item.id==='denim-1');
  if(supportsBlueDenim)preloadBlueDenim();
  $('blueDenimLook').hidden=!!state.model||supportsBlueDenim||lockedItems.size>0;
- $('lookNumber').textContent=manualLook?'':`${index+1} / ${list.length}`;
- $('lookHeading').textContent=manualLook?'선택한 착장':selectedDate===dateKey()?'오늘의 추천':'선택한 날의 추천';
+ $('lookNumber').textContent=manualLook||look.unrecommended?'':`${index+1} / ${list.length}`;
+ $('lookHeading').textContent=manualLook?'선택한 착장':look.unrecommended?'현재 착장':selectedDate===dateKey()?'오늘의 추천':'선택한 날의 추천';
  $('next').hidden=false;
- $('next').disabled=!list.some(candidate=>candidate.key!==outfitItemsKey(look));
+ $('next').disabled=!list.some(candidate=>!candidate.unrecommended&&candidate.key!==outfitItemsKey(look));
  renderPreview();
 }
 function renderOutfit(items){
@@ -1002,13 +1139,12 @@ function openDialog(id){
 }
 document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openDialog(b.dataset.open)));
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
-$('next').onclick=()=>{
- const list=looks(),currentKey=outfitItemsKey(currentLook);
- const position=list.findIndex(look=>look.key===currentKey);
- const target=list[(position+1)%list.length];
- if(!target||target.key===currentKey)return;
- manualLook=null;index=(position+1)%list.length;render();
-};
+function advanceRecommendation(){
+ const list=looks(),target=nextRecommendation(list,currentLook);
+ if(!target)return;
+ manualLook=null;index=list.indexOf(target);render();
+}
+$('next').onclick=advanceRecommendation;
 for(const key of ['occasion','mood']){
  $(key).value=state[key];
  $(key).onchange=()=>{state[key]=$(key).value;index=0;manualLook=null;save();render();};
