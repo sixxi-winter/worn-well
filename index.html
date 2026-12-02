@@ -16,6 +16,7 @@
 .model-views{position:absolute;left:24px;top:57px;z-index:3;display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:24px;background:var(--paper)}.model-views button{border:0;border-radius:20px;background:transparent;padding:5px 10px;font-size:12px;line-height:1.2}.model-views button[aria-pressed=true]{background:var(--ink);color:white}@media(max-width:420px){.model-views{left:15px}.model-views button{padding:5px 8px}}
 .fitting-actions{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.fitting-actions:has(p:empty):not(:has(button:not([hidden]))){display:none}.swatch .no-photo{font-size:12px;color:var(--muted)}
 .wear-result{position:absolute;z-index:3;left:24px;right:24px;bottom:65px;width:fit-content;max-width:calc(100% - 48px);padding:7px 12px;border-radius:8px;background:var(--paper);box-shadow:0 1px 5px #23271f22;font-size:13px}
+.outfit-item{min-width:0;text-align:center}.outfit-pin{margin-top:5px;padding:3px 8px;border:1px solid var(--line);border-radius:16px;background:white;font-size:11px}.outfit-pin[aria-pressed=true]{background:var(--green);border-color:#81934e}
 </style>
 </head>
 <body>
@@ -32,7 +33,7 @@
 <section class="panel" aria-labelledby="lookHeading">
 <div class="weather"><div><span id="weatherSource">예시 날씨</span><b id="temp"></b></div><span id="weatherDetails"></span><div class="weather-tools"><button type="button" id="locate">◎ 내 위치</button><button type="button" data-open="weatherDialog">직접 입력</button></div></div>
 <div class="fields"><label>오늘의 일정<select id="occasion"><option value="daily">일상 · 가벼운 외출</option><option value="office">출근 · 격식 있는 자리</option><option value="date">데이트 · 약속</option><option value="active">산책 · 활동적인 날</option></select></label><label>원하는 분위기<select id="mood"><option value="minimal">미니멀</option><option value="street">스트리트</option><option value="classic">클래식</option><option value="soft">부드러운 무드</option></select></label></div>
-<form class="styling-note" id="noteForm"><label for="stylingNote"><span>오늘의 요청 <small>선택</small></span><textarea id="stylingNote" rows="2" maxlength="240" placeholder="예: 오늘은 엔비디아 면접이 있어. 차분하고 단정하게 입고 싶어."></textarea></label><div class="note-tools"><div class="note-presets" aria-label="입력 예시"><button class="quiet" type="button" data-note="오늘은 발표가 있어. 깔끔하고 자신감 있는 분위기로 입고 싶어.">발표</button><button class="quiet" type="button" data-note="오늘은 상견례가 있어. 차분하고 단정하게 입고 싶어.">상견례</button><button class="quiet" type="button" data-note="오늘은 면접이 있어. 격식 있게 입고 싶어.">면접</button></div><div class="note-actions"><button class="quiet" type="button" id="clearNote" hidden>지우기</button><button class="primary" type="submit">요청 반영</button></div></div><p class="note-result" id="noteResult" role="status" hidden></p></form>
+<form class="styling-note" id="noteForm"><label for="stylingNote"><span>오늘의 요청 <small>선택</small></span><textarea id="stylingNote" rows="2" maxlength="240" placeholder="예: 오늘은 엔비디아 면접이 있어. 차분하고 단정하게 입고 싶어."></textarea></label><div class="note-tools"><div class="note-presets" aria-label="입력 예시"><button class="quiet" type="button" data-note="오늘은 발표가 있어. 깔끔하고 자신감 있는 분위기로 입고 싶어.">발표</button><button class="quiet" type="button" data-note="오늘은 상견례가 있어. 차분하고 단정하게 입고 싶어.">상견례</button><button class="quiet" type="button" data-note="오늘은 면접이 있어. 격식 있게 입고 싶어.">면접</button></div><div class="note-actions"><button class="quiet" type="button" id="clearNote" hidden>지우기</button><button class="primary" type="submit">요청 반영</button></div></div></form>
 <div class="look-title"><h2 id="lookHeading">오늘의 추천</h2><span class="eyebrow" id="lookNumber" aria-live="polite"></span></div>
 <div class="outfit" id="outfit"></div><div class="fitting-actions"><p class="hint" id="fittingStatus" role="status"></p><button type="button" class="quiet" id="blueDenimLook">블루 셔츠·데님 착장</button><button type="button" class="quiet" id="removeOuter" hidden>아우터 벗기기</button><button type="button" class="quiet" id="retryFitting" hidden>다시 생성</button><button type="button" class="quiet" id="linkFitting" hidden>착장 사진 연결</button></div>
 <button class="primary" id="next" type="button">다른 조합 보기 ↻</button>
@@ -183,13 +184,7 @@ function stylingContext(note=''){
 }
 let appliedContext=stylingContext(state.notes[selectedDate]);
 function noteFeedback(){
- const {event,formal,mood,categoriesWanted}=appliedContext;
- const savedNote=state.notes[selectedDate];
- $('clearNote').hidden=!savedNote&&!$('stylingNote').value;
- const tags=[event,formal===2?'격식 있게':formal===1?'단정하게':formal===0?'캐주얼':null,moods[mood],
-  ...categoriesWanted.map(pref=>pref.label+(pref.excluded?' 제외':' 우선'))].filter(Boolean);
- $('noteResult').hidden=!savedNote;
- $('noteResult').textContent=tags.length?tags.join(' · '):'일정, 분위기, 원하는 옷을 구체적으로 적어보세요.';
+ $('clearNote').hidden=!state.notes[selectedDate]&&!$('stylingNote').value;
 }
 function applyNote(value){
  const trimmed=value.trim();
@@ -215,36 +210,60 @@ function score(item){
  + (item.mood===mood?3:0)+preference+namedBonus-(paleTop?6:0)+((sky==='비'||sky==='눈')&&item.wet?4:0)+(photosOf(item).length?0.6:0)+(state.items.includes(item)?1.8:0);
 }
 let index=0;
-function looks(){
- const all=state.items, w=state.weather;
- if(all.every(item=>photographedItems.has(item.id))){
-  const preferred={상견례:'meeting',면접:'tailored',발표:'tailored',약속:'denim'}[appliedContext.event];
-  return sampleLooks.map(look=>({...look,score:look.items.reduce((sum,item)=>sum+score(item),0)/look.items.length+(look.id===preferred?20:0)})).sort((a,b)=>b.score-a.score);
+const lockedItems=new Map();
+const stylePairings=new Map([
+ ['denim-0|denim-1',3],['denim-0|meeting-2',3],['denim-1|tailored-1',3],
+ ['tailored-1|tailored-2',4],['meeting-1|meeting-2',4],['meeting-1|tailored-2',3],
+ ['denim-1|denim-2',3],['tailored-2|tailored-3',4],['meeting-2|meeting-3',4],
+ ['meeting-2|original-2',3],['original-1|original-2',4],
+ ['tailored-0|tailored-2',4],['meeting-0|meeting-1',3],['meeting-0|meeting-2',3]
+]);
+function pairingScore(items){
+ let total=0;
+ for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){
+  total+=stylePairings.get([items[i].id,items[j].id].sort().join('|'))||0;
  }
- const rank=cat=>all.filter(i=>i.category===cat).sort((a,b)=>score(b)-score(a)).slice(0,12);
+ return total;
+}
+function looks(){
+ const weights=new Map(state.items.map(item=>[item.id,score(item)]));
+ const rank=category=>{
+  if(lockedItems.has(category))return [lockedItems.get(category)];
+  return state.items.filter(item=>item.category===category).sort((a,b)=>weights.get(b.id)-weights.get(a.id)).slice(0,12);
+ };
+ const required=category=>{const items=rank(category);return items.length?items:[null];};
+ const optional=category=>lockedItems.has(category)?rank(category):[null,...rank(category)];
+ const {temp,sky,season}=state.weather;
  const occasion=appliedContext.occasion??state.occasion;
  const mood=appliedContext.mood??state.mood;
- const requested=cat=>appliedContext.categoriesWanted.some(pref=>!pref.excluded&&all.some(item=>item.category===cat&&pref.item.test(item.name)));
- const outer=w.temp<=(w.season==='겨울'?20:15)||w.sky==='비'||w.sky==='눈'||requested('outer')||(appliedContext.formal===2&&w.temp<=22);
- const hats=all.every(item=>item.category==='hat')||requested('hat')||(occasion!=='office'&&(mood==='street'||occasion==='active'||w.temp<9));
+ const cold=temp<=(season==='겨울'?20:15)||sky==='비'||sky==='눈';
+ const preferred={상견례:'meeting',면접:'tailored',발표:'tailored',약속:'denim'}[appliedContext.event];
+ const preferredKey=preferred?outfitItemsKey(sampleLooks.find(look=>look.id===preferred)):null;
+ const preferredOuter=cold||appliedContext.formal===2;
+ const hats=lockedItems.has('hat')||state.items.every(item=>item.category==='hat')||occasion!=='office'&&(mood==='street'||occasion==='active'||temp<9);
  const combos=[];
- const available=category=>{const ranked=rank(category);return ranked.length?ranked:[null];};
- for(const top of available('top'))for(const bottom of available('bottom'))for(const shoes of available('shoes')){
-  const main=[top,bottom,shoes].filter(Boolean);
-  const jackets=rank('outer').slice(0,3);
-  const extras=jackets.length&&(outer||!main.length)?jackets:[null];
-  for(const jacket of extras)for(const hat of hats?[...rank('hat').slice(0,2),null]:[null]){
-   const items=[...main,...[jacket,hat].filter(Boolean)];
+ for(const top of required('top'))for(const bottom of required('bottom'))for(const shoes of required('shoes')){
+  for(const jacket of optional('outer'))for(const hat of hats?optional('hat'):[null]){
+   const items=[top,bottom,shoes,jacket,hat].filter(Boolean);
    if(!items.length)continue;
-   const colors=new Set(items.map(i=>i.color));
-   combos.push({items,score:items.reduce((sum,i)=>sum+score(i),0)-(jacket?10:0)-(hat?8:0)+(colors.size<items.length?1:0)});
+   const look={items};
+   const key=outfitItemsKey(look);
+   const average=items.reduce((sum,item)=>sum+weights.get(item.id),0)/items.length;
+   const weatherFit=jacket?(preferredOuter?3:-3):preferredOuter?-2:1;
+   const photographed=!!fittingPhoto(look);
+   combos.push({items,key,score:average+pairingScore(items)*.7+weatherFit+(key===preferredKey?12:0)+(photographed?9:0)-(hat ? .8 : 0)});
   }
  }
- return combos.sort((a,b)=>b.score-a.score).slice(0,12).map(look=>{
-  const key=outfitItemsKey(look);
-  const photographed=sampleLooks.find(candidate=>outfitItemsKey(candidate)===key);
-  return photographed?{...look,photo:photographed.photo}:look;
- });
+ combos.sort((a,b)=>b.score-a.score);
+ // Rotate through different top and bottom pairings before repeating one with different shoes.
+ const families=new Map();
+ for(const look of combos){
+  const family=outfitItemsKey({items:look.items.filter(item=>item.category==='top'||item.category==='bottom')});
+  if(!families.has(family))families.set(family,look);
+ }
+ const lead=combos[0]?.score??0;
+ const first=[...families.values()].filter(look=>look.score>=lead-12);
+ return [...first,...combos.filter(look=>!first.includes(look))].slice(0,144);
 }
 function outfitItemsKey(look){
  return JSON.stringify(look.items.map(item=>String(item.id)).sort());
@@ -483,6 +502,7 @@ function wearItem(item){
  const slot=items.findIndex(candidate=>candidate.category===item.category);
  const alreadyWearing=slot>=0&&items[slot].id===item.id;
  if(slot<0)items.push(item);else items[slot]=item;
+ if(lockedItems.has(item.category)&&lockedItems.get(item.category).id!==item.id)lockedItems.delete(item.category);
  const newLook={items,beforePhoto,baseItems,modelKey:currentModelKey,selectedItem:item.name,alreadyWearing};
  const outsideSlot=garments=>outfitItemsKey({items:garments.filter(garment=>garment.category!==item.category)});
  const reference=photosOf(item)[0];
@@ -508,6 +528,7 @@ $('removeOuter').onclick=()=>{
  if(fittingTask||!currentLook)return;
  const items=currentLook.items.filter(item=>item.category!=='outer');
  if(items.length!==currentLook.items.length&&fittingPhoto({items})){
+  lockedItems.delete('outer');
   selectManualLook({items,modelKey:modelKey()});
  }
 };
@@ -575,11 +596,11 @@ function render(){
  currentLook=look;
  const supportsBlueDenim=!state.model&&look.items.some(item=>item.id==='tailored-1')&&look.items.some(item=>item.id==='denim-1');
  if(supportsBlueDenim)preloadBlueDenim();
- $('blueDenimLook').hidden=!!state.model||supportsBlueDenim;
+ $('blueDenimLook').hidden=!!state.model||supportsBlueDenim||lockedItems.size>0;
  $('lookNumber').textContent=manualLook?'':`${index+1} / ${list.length}`;
  $('lookHeading').textContent=manualLook?'선택한 착장':selectedDate===dateKey()?'오늘의 추천':'선택한 날의 추천';
- $('next').hidden=!manualLook&&list.length<2;
- $('next').textContent=manualLook?'추천으로 돌아가기':'다른 조합 보기 ↻';
+ $('next').hidden=false;
+ $('next').disabled=!list.some(candidate=>candidate.key!==outfitItemsKey(look));
  renderPreview();
 }
 function renderOutfit(items){
@@ -587,7 +608,21 @@ function renderOutfit(items){
   const el=itemButton(item,'piece piece-button'), name=document.createElement('span');
   name.textContent=item.name;
   el.append(piece(item));
-  el.append(name);return el;
+  el.append(name);
+  const wrapper=document.createElement('div'), pin=document.createElement('button');
+  wrapper.className='outfit-item';pin.type='button';pin.className='outfit-pin';
+  const locked=lockedItems.get(item.category)?.id===item.id;
+  pin.textContent=locked?'고정 해제':'고정';
+  pin.setAttribute('aria-label',item.name+(locked?' 고정 해제':' 고정'));
+  pin.setAttribute('aria-pressed',String(locked));
+  pin.onclick=()=>{
+   if(locked)lockedItems.delete(item.category);else lockedItems.set(item.category,item);
+   const position=looks().findIndex(candidate=>candidate.key===outfitItemsKey(currentLook));
+   if(!manualLook&&position<0)manualLook={...currentLook,modelKey:modelKey()};
+   index=Math.max(0,position);render();
+   [...$('outfit').children].find(card=>card.children[1].getAttribute('aria-label')===item.name+(locked?' 고정':' 고정 해제'))?.children[1].focus();
+  };
+  wrapper.append(el,pin);return wrapper;
  }));
 }
 function openDialog(id){
@@ -598,7 +633,13 @@ function openDialog(id){
 document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openDialog(b.dataset.open)));
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
 $('modelButton').onclick=()=>openDialog('modelDialog');
-$('next').onclick=()=>{if(manualLook)manualLook=null;else index++;showingFitting=true;render();};
+$('next').onclick=()=>{
+ const list=looks(),currentKey=outfitItemsKey(currentLook);
+ const position=list.findIndex(look=>look.key===currentKey);
+ const target=list[(position+1)%list.length];
+ if(!target||target.key===currentKey)return;
+ manualLook=null;index=(position+1)%list.length;showingFitting=true;render();
+};
 for(const key of ['occasion','mood']){
  $(key).value=state[key];
  $(key).onchange=()=>{state[key]=$(key).value;index=0;manualLook=null;save();render();};
