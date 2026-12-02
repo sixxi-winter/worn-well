@@ -6,15 +6,20 @@
 <meta name="description" content="날씨와 일정에 맞춰 내 옷장에서 오늘 입을 코디를 찾으세요.">
 <style>
 :root{--paper:#f8f7f2;--ink:#23271f;--green:#dbe8a9;--line:#dadbd0;--muted:#595e50}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,sans-serif}button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #526829;outline-offset:3px}button,a{-webkit-tap-highlight-color:transparent}header,main{max-width:1260px;margin:auto;padding:0 36px}header{display:flex;align-items:center;justify-content:space-between;height:79px;border-bottom:1px solid var(--line)}.brand{font-size:22px;font-weight:850;letter-spacing:-.09em}.brand small{font:11px ui-monospace,monospace;letter-spacing:.13em;margin-left:12px;color:var(--muted)}nav{display:flex;align-items:center;gap:18px}nav a{color:inherit;text-decoration:none;font-size:14px}.pill,.primary,.quiet{border:1px solid var(--ink);border-radius:50px;padding:9px 16px;background:transparent;font-weight:650}.primary{background:var(--ink);color:white}.quiet{border-color:var(--line);background:#fff}.intro{padding:42px 0 24px;display:flex;justify-content:space-between;align-items:end;gap:20px}.eyebrow{font:12px ui-monospace,monospace;letter-spacing:.16em;color:var(--muted)}h1,h2,p{margin:0}h1{font-size:clamp(38px,6vw,77px);letter-spacing:-.09em;line-height:1.1;margin:9px 0 12px}.intro p,.muted{color:var(--muted)}.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:16px}.stage{position:relative;min-height:530px;overflow:hidden;background:radial-gradient(ellipse at 50% 49%,#f6f3e5,#ddd9c8);border-radius:8px;display:grid;place-items:center}.stage:before{content:'';position:absolute;inset:18px;border:1px solid #fff8;pointer-events:none}.stamp,.modelbtn,.caption{position:absolute;z-index:1}.stamp{top:28px;left:30px}.modelbtn{top:22px;right:24px}.caption{bottom:24px;left:30px}.stage #figure{position:absolute;inset:0;width:100%;height:100%;display:block}.model-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center}.model-photo[hidden]{display:none}.stage.has-photo svg{z-index:1;pointer-events:none}.stage.has-photo .model-base{display:none}.stage.has-photo .modelbtn,.stage.has-photo .stamp,.stage.has-photo .caption{z-index:2;background:var(--paper);border-radius:30px;padding:6px 11px}.panel{border:1px solid var(--line);border-radius:8px;background:#fefdf8;padding:25px;display:flex;flex-direction:column;gap:17px}.weather{background:var(--green);border-radius:5px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}.weather b{font-size:28px;letter-spacing:-.07em}.weather span{display:block;font-size:13px}.weather button{background:none;border:0;text-decoration:underline;font-size:13px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fields label,label{display:grid;gap:5px;font-size:13px;font-weight:650}select,input{width:100%;min-width:0;border:1px solid var(--line);border-radius:5px;background:white;padding:9px}.panel h2,.closet h2{font-size:27px;letter-spacing:-.07em}.look-title{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.look-title span{white-space:nowrap}.outfit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.piece{text-align:center;min-width:0}.swatch{background:#eeede6;border-radius:5px;height:66px;display:grid;place-items:center;overflow:hidden}.swatch img{width:100%;height:66px;object-fit:contain}.swatch svg{width:53px;height:56px}.piece span{display:block;font-size:11px;overflow-wrap:anywhere;margin-top:3px}.panel>.primary{margin-top:auto}.closet{padding:34px 0 55px}.closet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.closet-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:9px}.closet-grid article{border:1px solid var(--line);border-radius:6px;padding:8px}.closet-grid .swatch{height:85px}.closet-grid small{display:block;color:var(--muted)}dialog{width:min(94vw,465px);background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px;color:var(--ink);max-height:90vh}dialog::backdrop{background:#20251988}form{display:grid;gap:13px}form h2{font-size:24px}.actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:7px}.hint{font-size:13px;color:var(--muted)}.status{min-height:1.2em;color:#465826;font-size:13px}.status:empty{display:none}input[type=color]{height:39px;padding:4px}a:hover,button:hover{opacity:.8}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,sans-serif}button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #526829;outline-offset:3px}button,a{-webkit-tap-highlight-color:transparent}header,main{max-width:1260px;margin:auto;padding:0 36px}header{display:flex;align-items:center;justify-content:space-between;height:79px;border-bottom:1px solid var(--line)}.brand{font-size:22px;font-weight:850;letter-spacing:-.09em}.brand small{font:11px ui-monospace,monospace;letter-spacing:.13em;margin-left:12px;color:var(--muted)}nav{display:flex;align-items:center;gap:18px}nav a{color:inherit;text-decoration:none;font-size:14px}.pill,.primary,.quiet{border:1px solid var(--ink);border-radius:50px;padding:9px 16px;background:transparent;font-weight:650}.primary{background:var(--ink);color:white}.quiet{border-color:var(--line);background:#fff}.intro{padding:42px 0 24px;display:flex;justify-content:space-between;align-items:end;gap:20px}.eyebrow{font:12px ui-monospace,monospace;letter-spacing:.16em;color:var(--muted)}h1,h2,p{margin:0}h1{font-size:clamp(38px,6vw,77px);letter-spacing:-.09em;line-height:1.1;margin:9px 0 12px}.intro p,.muted{color:var(--muted)}.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:16px}.stage{position:relative;min-height:530px;overflow:hidden;background:radial-gradient(ellipse at 50% 49%,#f6f3e5,#ddd9c8);border-radius:8px;display:grid;place-items:center}.stage:before{content:'';position:absolute;inset:18px;border:1px solid #fff8;pointer-events:none}.stamp,.caption{position:absolute;z-index:1}.stamp{top:28px;left:30px}.caption{bottom:24px;left:30px}.stage #figure{position:absolute;inset:0;width:100%;height:100%;display:block}.model-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center}.model-photo[hidden]{display:none}.stage.has-photo svg{z-index:1;pointer-events:none}.stage.has-photo .model-base{display:none}.stage.has-photo .stamp,.stage.has-photo .caption{z-index:2;background:var(--paper);border-radius:30px;padding:6px 11px}.panel{border:1px solid var(--line);border-radius:8px;background:#fefdf8;padding:25px;display:flex;flex-direction:column;gap:17px}.weather{background:var(--green);border-radius:5px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}.weather b{font-size:28px;letter-spacing:-.07em}.weather span{display:block;font-size:13px}.weather button{background:none;border:0;text-decoration:underline;font-size:13px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fields label,label{display:grid;gap:5px;font-size:13px;font-weight:650}select,input{width:100%;min-width:0;border:1px solid var(--line);border-radius:5px;background:white;padding:9px}.panel h2,.closet h2{font-size:27px;letter-spacing:-.07em}.look-title{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.look-title span{white-space:nowrap}.outfit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.piece{text-align:center;min-width:0}.swatch{background:#eeede6;border-radius:5px;height:66px;display:grid;place-items:center;overflow:hidden}.swatch img{width:100%;height:66px;object-fit:contain}.swatch svg{width:53px;height:56px}.piece span{display:block;font-size:11px;overflow-wrap:anywhere;margin-top:3px}.panel>.primary{margin-top:auto}.closet{padding:34px 0 55px}.closet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.closet-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:9px}.closet-grid article{border:1px solid var(--line);border-radius:6px;padding:8px}.closet-grid .swatch{height:85px}.closet-grid small{display:block;color:var(--muted)}dialog{width:min(94vw,465px);background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px;color:var(--ink);max-height:90vh}dialog::backdrop{background:#20251988}form{display:grid;gap:13px}form h2{font-size:24px}.actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:7px}.hint{font-size:13px;color:var(--muted)}.status{min-height:1.2em;color:#465826;font-size:13px}.status:empty{display:none}input[type=color]{height:39px;padding:4px}a:hover,button:hover{opacity:.8}
 @media(max-width:760px){header,main{padding:0 16px}header{height:62px}.brand small{display:none}nav{gap:10px}.intro{padding-top:28px;align-items:start}.intro>.eyebrow{display:none}.layout{grid-template-columns:1fr}.stage{min-height:440px}.panel{padding:16px}.closet{padding-top:26px}}
 
 [hidden]{display:none!important}.weather-tools{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}.weather-tools button{border:1px solid #59663a55;border-radius:20px;background:#ffffff57;text-decoration:none;padding:5px 8px}.date-picker{display:flex;gap:8px;align-items:center}.date-picker input{width:auto}.intro{flex-wrap:wrap}.piece-button,.item-button{padding:0;border:0;background:none;text-align:inherit;width:100%}.swatch{position:relative}.swatch .photo-count{position:absolute;bottom:3px;right:4px;background:#25271fdd;color:#fff;border-radius:20px;padding:1px 5px;margin:0;font-size:10px}.gallery{display:grid;gap:12px}.gallery-main{width:100%;height:min(54vh,420px);object-fit:contain;background:#eeede6;border-radius:8px}.gallery-thumbs,.upload-previews{display:flex;gap:6px;flex-wrap:wrap}.gallery-thumbs button{padding:2px;border:1px solid var(--line);border-radius:5px;background:white}.gallery-thumbs button[aria-pressed=true]{border:2px solid #526829}.gallery-thumbs img,.upload-previews img{display:block;width:55px;height:55px;object-fit:cover;border-radius:4px}.gallery-nav{display:flex;align-items:center;justify-content:space-between;gap:8px}.upload-previews figure{margin:0;font-size:10px;text-align:center}.gallery-actions{display:flex;justify-content:space-between;gap:8px;align-items:center}.outfit{grid-template-columns:repeat(auto-fit,minmax(64px,1fr))}.weather a{color:inherit}.panel{align-self:stretch}#fitDialog{margin:auto max(18px,calc((100vw - 1160px)/2)) auto auto}@media(max-width:760px){#fitDialog{margin:auto auto 12px}}
 @media(max-width:420px){.weather{flex-wrap:wrap}.weather-tools{justify-content:start}.stamp,.caption{left:20px}}
 .styling-note{display:grid;gap:8px}.styling-note textarea{width:100%;min-height:66px;resize:vertical;border:1px solid var(--line);border-radius:6px;background:white;color:inherit;padding:9px;font:inherit;font-weight:400}.note-tools{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}.note-presets,.note-actions{display:flex;gap:5px;flex-wrap:wrap}.note-tools button{font-size:12px;padding:5px 9px}.note-result{font-size:12px;color:#435320}.styling-note label small{font-weight:400;color:var(--muted)}
-.preview-toggle{position:absolute;right:24px;bottom:20px;z-index:2}.stage #figure[hidden]{display:none}
+.stage #figure[hidden]{display:none}
 
-.model-views{position:absolute;left:24px;top:57px;z-index:3;display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:24px;background:var(--paper)}.model-views button{border:0;border-radius:20px;background:transparent;padding:5px 10px;font-size:12px;line-height:1.2}.model-views button[aria-pressed=true]{background:var(--ink);color:white}@media(max-width:420px){.model-views{left:15px}.model-views button{padding:5px 8px}}
+.model-views{position:absolute;inset:0;z-index:3;pointer-events:none}
+.model-arrow{position:absolute;top:50%;width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:#fff;color:var(--ink);font-size:27px;line-height:1;transform:translateY(-50%);pointer-events:auto}
+.model-arrow:hover{border-color:#777}
+.model-arrow:first-child{left:clamp(6px,2vw,20px)}
+.model-arrow:last-child{right:clamp(6px,2vw,20px)}
+@media(max-width:440px){.model-arrow{width:34px;height:34px;font-size:22px}}
 .fitting-actions{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.fitting-actions:has(p:empty):not(:has(button:not([hidden]))){display:none}.swatch .no-photo{font-size:12px;color:var(--muted)}
 .wear-result{position:absolute;z-index:3;left:24px;right:24px;bottom:65px;width:fit-content;max-width:calc(100% - 48px);padding:7px 12px;border-radius:8px;background:var(--paper);box-shadow:0 1px 5px #23271f22;font-size:13px}
 .outfit-item{min-width:0;text-align:center}.outfit-pin{margin-top:5px;padding:3px 8px;border:1px solid var(--line);border-radius:16px;background:white;font-size:11px}.outfit-pin[aria-pressed=true]{background:var(--green);border-color:#81934e}
@@ -51,9 +56,11 @@ nav a:hover,nav a[aria-current="location"]{text-decoration:underline;text-underl
 @keyframes landing-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
 @keyframes landing-wipe{from{clip-path:inset(100% 0 0)}to{clip-path:inset(0)}}
 .layout{align-items:start}
-.stage{height:clamp(490px,53vw,680px);min-height:0;background:#f8f8f8;border:1px solid var(--line)}
+.stage{height:clamp(490px,53vw,680px);min-height:0;background:#fff;border:0}
 .stage:before{content:none}
-.stage .model-photo{display:block;mix-blend-mode:multiply}
+.stage .model-photo{display:block}
+.stage .model-cutout{pointer-events:none}
+.stage:has(.model-cutout:not([hidden])) #modelPhoto{opacity:0}
 .stage .model-photo[hidden]{display:none}
 .panel{background:#fff;align-self:start}
 .weather{border:1px solid var(--line)}
@@ -184,10 +191,11 @@ dialog::backdrop{background:#18181866}
 <section class="intro"><div><div class="eyebrow">PERSONAL STYLING STUDIO</div><h1>오늘, 뭐 입지?</h1></div><div class="date-picker"><label>코디 날짜<input type="date" id="lookDate"></label><button class="quiet" id="todayButton" type="button">오늘</button></div></section>
 <div class="layout">
 <section class="stage has-photo" id="stage" tabindex="-1" aria-label="모델 착장 미리보기">
-<div class="stamp eyebrow" id="stamp">FITTING ROOM</div><button class="pill modelbtn" id="modelButton" type="button">모델 변경</button>
-<div class="model-views" id="modelViews" role="group" aria-label="착장 사진 각도"><button type="button" data-model-view="front" aria-pressed="true">앞</button><button type="button" data-model-view="side" aria-pressed="false">옆</button><button type="button" data-model-view="back" aria-pressed="false">뒤</button></div>
+<div class="stamp eyebrow" id="stamp">FITTING ROOM</div>
+<div class="model-views" id="modelViews" role="group" aria-label="착장 사진 각도"><button class="model-arrow" id="angleForward" type="button" aria-label="옆면 보기" hidden>‹</button><button class="model-arrow" id="angleBackward" type="button" aria-label="정면 보기" hidden>›</button></div>
 <img class="model-photo" id="modelPhoto" src="assets/fitting-model.png" alt="정면 전신 착장 모델">
-<p class="wear-result" id="wearResult" role="status" hidden></p><div class="caption eyebrow" id="modelLabel">사진 모델 · 원본</div><button class="quiet preview-toggle" type="button" id="previewToggle" aria-pressed="false" hidden>착장 보기</button>
+<canvas class="model-photo model-cutout" id="modelCutout" aria-hidden="true" hidden></canvas>
+<p class="wear-result" id="wearResult" role="status" hidden></p><div class="caption eyebrow" id="modelLabel">사진 모델 · 원본</div>
 </section>
 <section class="panel" aria-labelledby="lookHeading">
 <div class="weather"><div><span id="weatherSource">예시 날씨</span><b id="temp"></b></div><span id="weatherDetails"></span><div class="weather-tools"><button type="button" id="locate">◎ 내 위치</button><button type="button" data-open="weatherDialog">직접 입력</button></div></div>
@@ -583,11 +591,114 @@ const modelViews={
  side:{path:'assets/model-side.png',name:'옆면'},
  back:{path:'assets/model-back.png',name:'뒷면'}
 };
-let selectedModelView='front', currentLook=null, manualLook=null, showingFitting=true;
-const modelViewButtons=[...document.querySelectorAll('[data-model-view]')];
-for(const button of modelViewButtons)button.onclick=()=>{
- selectedModelView=button.dataset.modelView;renderPreview();
-};
+let selectedModelView='front', currentLook=null, manualLook=null;
+let visibleModelAngles=[];
+function stepModelAngle(direction){
+ const next=visibleModelAngles[visibleModelAngles.indexOf(selectedModelView)+direction];
+ if(!next)return;
+ const active=document.activeElement;
+ selectedModelView=next;renderPreview();
+ if(active?.hidden)(direction>0?$('angleBackward'):$('angleForward')).focus({preventScroll:true});
+}
+$('angleForward').onclick=()=>stepModelAngle(1);
+$('angleBackward').onclick=()=>stepModelAngle(-1);
+const portrait=$('modelPhoto');
+const modelCutout=$('modelCutout');
+portrait.addEventListener('load',renderModelCutout);
+portrait.addEventListener('error',()=>{modelCutout.hidden=true;});
+function renderModelCutout(){
+ modelCutout.hidden=true;
+ if(!portrait.naturalWidth||!modelCutout.getContext)return;
+ // Keep the source photo intact for fitting generation and isolate only its studio backdrop.
+ const scale=Math.min(1,1100/portrait.naturalHeight);
+ const width=Math.max(1,Math.round(portrait.naturalWidth*scale));
+ const height=Math.max(1,Math.round(portrait.naturalHeight*scale));
+ const source=fittingCanvas(width,height);
+ const ctx=source.getContext('2d',{willReadFrequently:true});
+ if(!ctx)return;
+ ctx.drawImage(portrait,0,0,width,height);
+ let frame;
+ try{frame=ctx.getImageData(0,0,width,height);}catch{return;}
+ const pixels=frame.data;
+ const left=new Uint8Array(height*3),right=new Uint8Array(height*3);
+ for(let y=0;y<height;y++){
+  const i=y*width*4;
+  for(let channel=0;channel<3;channel++){
+   left[y*3+channel]=pixels[i+channel];
+   right[y*3+channel]=pixels[i+(width-1)*4+channel];
+  }
+ }
+ // Leave backgrounds with dark or strongly colored edges as originally uploaded.
+ const samples=[0,Math.floor(height*.25),Math.floor(height*.5),Math.floor(height*.75),height-1];
+ const suitable=samples.every(y=>[left,right].every(edge=>{
+  const values=edge.subarray(y*3,y*3+3);
+  return Math.min(...values)>=175&&Math.max(...values)-Math.min(...values)<=38;
+ }));
+ if(!suitable)return;
+ const size=width*height,seen=new Uint8Array(size),queue=new Uint32Array(size);
+ let tail=0;
+ function visit(index,x,y){
+  if(seen[index])return;
+  seen[index]=1;
+  const src=index*4,edge=y*3,t=x/Math.max(1,width-1);
+  for(let channel=0;channel<3;channel++){
+   const background=left[edge+channel]*(1-t)+right[edge+channel]*t;
+   if(Math.abs(pixels[src+channel]-background)>21)return;
+  }
+  queue[tail++]=index;
+ }
+ for(let y=0;y<height;y++){visit(y*width,0,y);visit(y*width+width-1,width-1,y);}
+ for(let x=0;x<width;x++){visit(x,x,0);visit((height-1)*width+x,x,height-1);}
+ for(let head=0;head<tail;head++){
+  const index=queue[head],x=index%width,y=Math.floor(index/width),i=index*4;
+  pixels[i]=pixels[i+1]=pixels[i+2]=255;
+  if(x>0)visit(index-1,x-1,y);
+  if(x<width-1)visit(index+1,x+1,y);
+  if(y>0)visit(index-width,x,y-1);
+  if(y<height-1)visit(index+width,x,y+1);
+ }
+ ctx.putImageData(frame,0,0);
+ const placement=portraitPlacement(pixels,width,height);
+ const outputHeight=1100,outputWidth=748;
+ modelCutout.width=outputWidth;modelCutout.height=outputHeight;
+ const output=modelCutout.getContext('2d');
+ output.fillStyle='#fff';
+ output.fillRect(0,0,outputWidth,outputHeight);
+ if(placement){
+  const {top,bottom,center}=placement;
+  const scale=outputHeight*.9/(bottom-top+1);
+  output.drawImage(source,outputWidth/2-center*scale,outputHeight*.05-top*scale,width*scale,height*scale);
+ }else{
+  const scale=Math.min(outputWidth/width,outputHeight/height);
+  output.drawImage(source,(outputWidth-width*scale)/2,(outputHeight-height*scale)/2,width*scale,height*scale);
+ }
+ modelCutout.hidden=false;
+}
+function portraitPlacement(pixels,width,height){
+ const rows=[];
+ const minRun=Math.max(3,Math.round(width*.009));
+ const startX=Math.round(width*.08),endX=width-startX;
+ for(let y=0;y<height;y++){
+  let left=width,right=-1,run=0;
+  for(let x=startX;x<endX;x++){
+   const i=(y*width+x)*4;
+   const darkest=Math.min(pixels[i],pixels[i+1],pixels[i+2]);
+   if(pixels[i+3]<128||darkest>203){run=0;continue;}
+   run++;
+   if(run<minRun)continue;
+   left=Math.min(left,x-run+1);right=x;
+  }
+  rows.push(right<0?null:(left+right)/2);
+ }
+ const top=rows.findIndex((row,y)=>row!==null&&rows[y+1]!=null&&rows[y+2]!=null);
+ let bottom=height-1;
+ while(bottom>top&&(rows[bottom]===null||rows[bottom-1]===null))bottom--;
+ if(top<0||bottom-top<height*.48)return null;
+ // Use the head rather than the outfit edges so a wider jacket cannot shift the model.
+ const head=rows.slice(top+Math.round((bottom-top)*.035),top+Math.round((bottom-top)*.095))
+  .filter(row=>row!==null).sort((a,b)=>a-b);
+ return {top,bottom,center:head[Math.floor(head.length/2)]??width/2};
+}
 function modelKey(){
  if(!state.model)return 'default';
  if(state.model.id)return state.model.id;
@@ -769,7 +880,7 @@ function wearItem(item){
 }
 function selectManualLook(look){
  manualLook=look;
- showingFitting=true;selectedModelView='front';render();
+ selectedModelView='front';render();
  if($('galleryDialog').open)$('galleryDialog').close();
  if(location.hash==='#closet'){
   location.hash='today';
@@ -802,11 +913,11 @@ function renderPreview(){
  const original=!model&&outfitItemsKey(currentLook)===outfitItemsKey(originalOutfit);
  const angles=linked?{}:catalogPhotos(currentLook);
  const fallback=original&&!linked?{side:modelViews.side.path,back:modelViews.back.path}:{};
- const available=showingFitting&&fitting?{...fallback,...angles,front:fitting}:model?{front:model.photo}:Object.fromEntries(Object.entries(modelViews).map(([angle,value])=>[angle,value.path]));
+ const available=fitting?{...fallback,...angles,front:fitting}:model?{front:model.photo}:Object.fromEntries(Object.entries(modelViews).map(([angle,value])=>[angle,value.path]));
  if(!available[selectedModelView])selectedModelView='front';
  const view=modelViews[selectedModelView];
- const visible=showingFitting&&fitting;
- const pendingPreview=showingFitting&&!fitting&&manualLook?.modelKey===modelKey()&&manualLook.beforePhoto;
+ const visible=fitting;
+ const pendingPreview=!fitting&&manualLook?.modelKey===modelKey()&&manualLook.beforePhoto;
  const photo=pendingPreview||available[selectedModelView];
  const generating=!!manualLook&&fittingTask===manualLook;
  $('wearItem').disabled=!!fittingTask;
@@ -818,19 +929,19 @@ function renderPreview(){
   wearResult.textContent=generating?`${selectedItem} · 착장 생성 중`:alreadyWearing?`${selectedItem} · 이미 선택됨`:fitting?`${selectedItem} · 적용됨`:`${selectedItem} · 착장 사진 필요`;
  }
  const image=$('modelPhoto');
- if(image.getAttribute('src')!==photo)image.src=photo;
+ if(image.getAttribute('src')!==photo){
+  image.src=photo;
+ }else if(modelCutout.hidden&&image.complete)renderModelCutout();
  image.alt=visible?`현재 조합을 입은 ${view.name} 전신 사진`:pendingPreview?'옷을 바꾸기 전 착장 사진':model?'등록한 전신 모델':`기본 모델 ${view.name} 전신 사진`;
- $('modelViews').hidden=!!model;
- for(const button of modelViewButtons){
-  const angle=button.dataset.modelView;
-  button.disabled=!!pendingPreview||!available[angle];
-  button.title=button.disabled?`${modelViews[angle].name} 착장 사진 없음`:'';
-  button.setAttribute('aria-pressed',String(!pendingPreview&&angle===selectedModelView));
- }
- const toggle=$('previewToggle');
- toggle.hidden=!fitting;
- toggle.setAttribute('aria-pressed',String(!!visible));
- toggle.textContent=visible?'모델 사진 보기':'착장 보기';
+ visibleModelAngles=pendingPreview?[]:Object.keys(modelViews).filter(angle=>available[angle]);
+ const activeAngle=visibleModelAngles.indexOf(selectedModelView);
+ const earlier=visibleModelAngles[activeAngle-1];
+ const later=visibleModelAngles[activeAngle+1];
+ const forward=$('angleForward'),backward=$('angleBackward');
+ forward.hidden=!later;backward.hidden=!earlier;
+ if(later)forward.setAttribute('aria-label',modelViews[later].name+' 보기');
+ if(earlier)backward.setAttribute('aria-label',modelViews[earlier].name+' 보기');
+ $('modelViews').hidden=!earlier&&!later;
  $('modelLabel').textContent=visible?(manualLook?'선택한 착장':'추천 착장')+' · '+view.name:pendingPreview?'변경 전 착장':model?model.name+' · 원본':view.name+(selectedModelView==='front'?' · 모델 사진':' · AI 생성');
  const shownItems=pendingPreview&&manualLook.baseItems?manualLook.baseItems:currentLook.items;
  renderOutfit(shownItems);
@@ -840,7 +951,6 @@ function renderPreview(){
  const missing=currentLook&&!currentLook.photo?['top','bottom','shoes'].filter(cat=>!currentLook.items.some(item=>item.category===cat)):[];
  $('fittingStatus').textContent=[missing.length?`옷장에 ${missing.map(cat=>categories[cat]).join('·')}가 필요해요.`:'',!fitting&&!generating?(manualLook?.editError||(manualLook?'현재 조합의 착장 사진을 연결하면 이어서 입혀볼 수 있어요.':'연결된 착장 사진이 없어요.')):''].filter(Boolean).join(' ');
 }
-$('previewToggle').onclick=()=>{showingFitting=!showingFitting;selectedModelView='front';renderPreview();};
 $('linkFitting').onclick=()=>{
  const form=$('fittingForm');form.reset();form.dataset.key=fittingKey(currentLook);
  $('fittingItems').textContent=currentLook.items.map(item=>item.name).join(' · ');
@@ -852,7 +962,7 @@ function render(){
  $('temp').textContent=w.temp+'°C';$('weatherDetails').textContent=`${w.sky} · 습도 ${w.humidity}% · ${w.season}`;
  const list=looks();
  index%=list.length;const look=manualLook||list[index];
- if(!currentLook||fittingKey(currentLook)!==fittingKey(look)){showingFitting=true;selectedModelView='front';}
+ if(!currentLook||fittingKey(currentLook)!==fittingKey(look)){selectedModelView='front';}
  currentLook=look;
  const supportsBlueDenim=!state.model&&look.items.some(item=>item.id==='tailored-1')&&look.items.some(item=>item.id==='denim-1');
  if(supportsBlueDenim)preloadBlueDenim();
@@ -892,13 +1002,12 @@ function openDialog(id){
 }
 document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openDialog(b.dataset.open)));
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
-$('modelButton').onclick=()=>openDialog('modelDialog');
 $('next').onclick=()=>{
  const list=looks(),currentKey=outfitItemsKey(currentLook);
  const position=list.findIndex(look=>look.key===currentKey);
  const target=list[(position+1)%list.length];
  if(!target||target.key===currentKey)return;
- manualLook=null;index=(position+1)%list.length;showingFitting=true;render();
+ manualLook=null;index=(position+1)%list.length;render();
 };
 for(const key of ['occasion','mood']){
  $(key).value=state[key];
@@ -936,7 +1045,7 @@ function handleUpload(formId,dialogId,handler){
 handleUpload('modelForm','modelDialog',async data=>{
  const photo=await photoData(data.photo,900);
  state.model={name:data.name.trim()||'내 모델',photo,id:crypto.randomUUID()};
- selectedModelView='front';showingFitting=true;
+ selectedModelView='front';
  save();render();
 });
 const upload=$('itemForm').elements.photos;
@@ -967,9 +1076,9 @@ handleUpload('itemForm','itemDialog',async(data,form)=>{
 handleUpload('fittingForm','fittingDialog',async(data,form)=>{
  const key=form.dataset.key;
  state.fittings[key]=await photoData(data.photo,1440);
- showingFitting=true;save();render();
+ save();render();
 });
-$('resetModel').onclick=()=>{state.model=null;showingFitting=true;selectedModelView='front';save();render();$('modelDialog').close();};
+$('resetModel').onclick=()=>{state.model=null;selectedModelView='front';save();render();$('modelDialog').close();};
 function forecastWeather(data,key){
  const dailyIndex=data.daily.time.indexOf(key);
  if(dailyIndex<0)throw Error('Date outside forecast');
@@ -982,7 +1091,7 @@ function forecastWeather(data,key){
  return {temp:Math.round(temp),humidity:Math.round(humidity),sky,season:seasonOf(key)};
 }
 function activateDate(key){
- selectedDate=key;index=0;manualLook=null;showingFitting=true;selectedModelView='front';
+ selectedDate=key;index=0;manualLook=null;selectedModelView='front';
  $('stylingNote').value=state.notes[key]||'';appliedContext=stylingContext(state.notes[key]);noteFeedback();
  $('lookDate').value=key;
  state.weather=state.manual[key]||exampleWeather(key);
