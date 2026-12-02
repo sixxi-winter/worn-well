@@ -186,11 +186,12 @@ export function createFittingServer({ apiKey = process.env.OPENAI_API_KEY, gemin
         return await editImage(request, response, apiKey, geminiKey, fetchImage);
       }
       if (request.method === 'GET' && (pathname === '/' || pathname === '/index.html' ||
-          (/^\/assets\/(?:items\/)?[a-z0-9-]+\.png$/.test(pathname)||
-           /^\/assets\/blue-denim\/[a-z0-9-]+\.webp$/.test(pathname)))) {
+          (pathname === '/assets/fitting-angles/catalog.js' ||
+           /^\/assets\/(?:items\/)?[a-z0-9-]+\.png$/.test(pathname) ||
+           /^\/assets\/(?:blue-denim|fitting-angles)\/[a-z0-9-]+\.webp$/.test(pathname)))) {
         const file = pathname === '/' ? 'index.html' : pathname.slice(1);
         const data = await readFile(new URL(file, import.meta.url));
-        response.writeHead(200, { 'content-type': file.endsWith('.webp') ? 'image/webp' : file.endsWith('.png') ? 'image/png' : 'text/html; charset=utf-8' });
+        response.writeHead(200, { 'content-type': file.endsWith('.webp') ? 'image/webp' : file.endsWith('.png') ? 'image/png' : file.endsWith('.js') ? 'text/javascript; charset=utf-8' : 'text/html; charset=utf-8' });
         return response.end(data);
       }
       return sendJson(response, 404, { error: '페이지를 찾을 수 없어요.' });
