@@ -226,6 +226,7 @@ async function wardrobeMedia(request, response, geminiKey, fetchImage) {
   if (!Object.hasOwn(prompts, body?.operation)||!photos.length||photos.some(photo=>!photo)) {
     return sendJson(response, 400, { error: '옷 사진과 요청 종류를 확인해 주세요.' });
   }
+  const shortSleeveOnly=body.operation==='outfit'&&body.shortSleeveOnly===true;
   const classify=body.operation==='classify';
   const modelUrl=classify?garmentModelUrl:geminiModelUrl;
   const generate=prompt=>fetchImage(`${modelUrl}:generateContent`, {
@@ -240,7 +241,10 @@ async function wardrobeMedia(request, response, geminiKey, fetchImage) {
       signal:AbortSignal.timeout(classify?20_000:180_000)
     });
   try {
-    const upstream=await generate(prompts[body.operation]);
+    const prompt=prompts[body.operation]+(shortSleeveOnly
+      ? ' The first photo is a model reference only. Completely remove its top and sleeves. The SECOND image is the only allowed upper-body garment. Match its neckline and short sleeves exactly, leaving both forearms bare. No sweater, vest, jacket or other layer.'
+      : '');
+    const upstream=await generate(prompt);
     if(!upstream.ok)return sendJson(response,502,{error:`${await geminiError(upstream)} (HTTP ${upstream.status})`});
     const result=await upstream.json();
     const parts=(result.candidates?.[0]?.content?.parts||[]).filter(part=>!part.thought);
@@ -270,13 +274,13 @@ async function wardrobeMedia(request, response, geminiKey, fetchImage) {
         }
       }
     }
-    if(['removeOuter','replaceOuter'].includes(body.operation)&&image){
+    if((shortSleeveOnly||['removeOuter','replaceOuter'].includes(body.operation))&&image){
       const reference=photos[1];
       if(!reference)return sendJson(response,400,{error:'적용할 옷 사진이 필요해요.'});
       const prompt=body.operation==='replaceOuter'
         ?'The first image is a generated outfit. The second image is the only allowed outer jacket. Return JSON {"matches":true} only if the jacket’s silhouette, collar, fabric, and closures match the reference and there is no extra coat, suit lapel, cuff, or blended outerwear from a different jacket. If unclear return {"matches":false}.'
         :'The first image is a generated outfit. The second image is the only allowed top. Return JSON {"matches":true} only if the upper body visibly wears exactly that top with matching neckline, sleeve length, color, and fabric and no extra vest, sweater, coat, collar, or layered fabric. If unclear or mismatched return {"matches":false}.';
-      const check=await inspectWardrobeImage(prompt,[{inlineData:image},reference],geminiKey,fetchImage);
+      const check=await inspectWardrobeImage(prompt+(shortSleeveOnly?' Both forearms must be bare.':''),[{inlineData:image},reference],geminiKey,fetchImage);
       if(check.matches!==true)return sendJson(response,422,{error:'다른 옷이 섞였거나 선택한 옷과 달라 사진을 적용하지 않았어요.'});
     }
     if(!image)return sendJson(response,502,{error:'완성된 이미지를 받지 못했어요.'});
@@ -298,7 +302,7 @@ export function createFittingServer({ apiKey = process.env.OPENAI_API_KEY, gemin
     try {
       const pathname = new URL(request.url, 'http://localhost').pathname;
       if (request.method === 'GET' && pathname === '/api/fitting/status') {
-        return sendJson(response, 200, { configured: Boolean(geminiKey || apiKey), provider: geminiKey ? 'gemini' : apiKey ? 'openai' : null, wardrobeMedia: Boolean(geminiKey), outerRemoval: Boolean(geminiKey), verifiedOuterRemoval: Boolean(geminiKey), verifiedOuterReplacement: Boolean(geminiKey), rackProfile: Boolean(geminiKey), rightFacingRack: Boolean(geminiKey) });
+        return sendJson(response, 200, { configured: Boolean(geminiKey || apiKey), provider: geminiKey ? 'gemini' : apiKey ? 'openai' : null, wardrobeMedia: Boolean(geminiKey), outerRemoval: Boolean(geminiKey), verifiedOuterRemoval: Boolean(geminiKey), verifiedOuterReplacement: Boolean(geminiKey), verifiedShortTop: Boolean(geminiKey), rackProfile: Boolean(geminiKey), rightFacingRack: Boolean(geminiKey) });
       }
       if (request.method === 'POST' && pathname === '/api/wardrobe/media') {
         return await wardrobeMedia(request,response,geminiKey,fetchImage);
