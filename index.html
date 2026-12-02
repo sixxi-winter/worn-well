@@ -1385,7 +1385,7 @@ function wearItem(item){
  const previous=manualLook?.modelKey===currentModelKey?manualLook:null;
  const beforePhoto=currentPhoto||previous?.beforePhoto;
  const baseItems=currentPhoto?currentLook.items:previous?.baseItems;
- const items=[...(baseItems||currentLook.items)];
+ const items=[...(item.category==='outer'?currentLook.items:baseItems||currentLook.items)];
  const slot=items.findIndex(candidate=>candidate.category===item.category);
  const alreadyWearing=slot>=0&&items[slot].id===item.id;
  if(slot<0)items.push(item);else items[slot]=item;
@@ -1526,8 +1526,15 @@ async function generateOutfitPhoto(look,previousLook=null,change='removeOuter'){
   const operation=previousLook?change:'outfit';
   const shortSolo=isShortSoloLook(look);
   if(shortSolo&&!previousLook&&!status.verifiedShortTop)throw new Error('반팔 단독 착장을 검증하려면 로컬 서버를 재시작해 주세요.');
-  state.fittings[key]=await generateWardrobeImage(operation,[removalSource||state.model?.photo||defaultPhoto,...photos],1440,
-   shortSolo&&!previousLook?{shortSleeveOnly:true}:{});
+  const modelPhoto=state.model?.photo||defaultPhoto;
+  const withoutOuter=replacing?{items:look.items.filter(item=>item.category!=='outer')}:null;
+  const cleanPhoto=withoutOuter&&fittingPhoto(withoutOuter);
+  const source=cleanPhoto||removalSource||modelPhoto;
+  const canRebuild=replacing&&status.outerReplacementFallback;
+  const inputs=[source,...photos];
+  if(canRebuild)inputs.push(modelPhoto);
+  state.fittings[key]=await generateWardrobeImage(operation,inputs,1440,
+   canRebuild?{outerReplacementFallback:true}:shortSolo&&!previousLook?{shortSleeveOnly:true}:{});
   if(shortSolo){
    state.verifiedShortTops[key]=true;
    delete state.fittingViews[key];
@@ -1552,7 +1559,8 @@ async function generateOutfitPhoto(look,previousLook=null,change='removeOuter'){
     selectManualLook(look);
    }else{
     renderPreview();
-    $('fittingStatus').textContent=action+'에 실패했어요. '+look.editError;
+    const failure=replacing?'아우터를 교체하지 못했어요.':'아우터를 벗기지 못했어요.';
+    $('fittingStatus').textContent=failure+' 기존 착장을 유지했어요. '+look.editError;
    }
   }else if(currentLook&&fittingKey(currentLook)===key){
    currentLook.editError=look.editError;

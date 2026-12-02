@@ -227,13 +227,16 @@ async function wardrobeMedia(request, response, geminiKey, fetchImage) {
     return sendJson(response, 400, { error: '옷 사진과 요청 종류를 확인해 주세요.' });
   }
   const shortSleeveOnly=body.operation==='outfit'&&body.shortSleeveOnly===true;
+  const rebuilding=body.operation==='replaceOuter'&&body.outerReplacementFallback===true;
+  const fallbackModel=rebuilding&&photos.length>=3?photos.pop():null;
+  if(rebuilding&&!fallbackModel)return sendJson(response,400,{error:'다시 생성할 모델 사진이 필요해요.'});
   const classify=body.operation==='classify';
   const modelUrl=classify?garmentModelUrl:geminiModelUrl;
-  const generate=prompt=>fetchImage(`${modelUrl}:generateContent`, {
+  const generate=(prompt,inputs=photos)=>fetchImage(`${modelUrl}:generateContent`, {
       method:'POST',
       headers:{'content-type':'application/json','x-goog-api-key':geminiKey},
       body:JSON.stringify({
-        contents:[{parts:[{text:prompt},...photos]}],
+        contents:[{parts:[{text:prompt},...inputs]}],
         generationConfig:classify?{responseMimeType:'application/json'}:{
           responseModalities:['IMAGE'],imageConfig:{aspectRatio:'2:3',imageSize:'1K'}
         }
@@ -278,10 +281,23 @@ async function wardrobeMedia(request, response, geminiKey, fetchImage) {
       const reference=photos[1];
       if(!reference)return sendJson(response,400,{error:'적용할 옷 사진이 필요해요.'});
       const prompt=body.operation==='replaceOuter'
-        ?'The first image is a generated outfit. The second image is the only allowed outer jacket. Return JSON {"matches":true} only if the jacket’s silhouette, collar, fabric, and closures match the reference and there is no extra coat, suit lapel, cuff, or blended outerwear from a different jacket. If unclear return {"matches":false}.'
+        ?'The first image is a generated outfit. The second image is the only allowed outer jacket. Compare visible product-defining details: silhouette, collar or hood, fabric, color, and closure type. Allow natural changes from drape, lighting, and wearing the garment open. Ordinary shirt collars or cuffs from an inner layer are allowed. Reject visible remnants of a different outer garment or a clear product mismatch. Return JSON {"matches":true} if the visible evidence supports the same jacket and no extra outerwear, otherwise {"matches":false}.'
         :'The first image is a generated outfit. The second image is the only allowed top. Return JSON {"matches":true} only if the upper body visibly wears exactly that top with matching neckline, sleeve length, color, and fabric and no extra vest, sweater, coat, collar, or layered fabric. If unclear or mismatched return {"matches":false}.';
-      const check=await inspectWardrobeImage(prompt+(shortSleeveOnly?' Both forearms must be bare.':''),[{inlineData:image},reference],geminiKey,fetchImage);
-      if(check.matches!==true)return sendJson(response,422,{error:'다른 옷이 섞였거나 선택한 옷과 달라 사진을 적용하지 않았어요.'});
+      const matches=async(candidate,rebuild=false)=>{
+        const instructions=prompt+(shortSleeveOnly?' Both forearms must be bare.':'')+
+          (rebuild?' Also verify that the visible inner top, bottom, shoes and any accessories match the remaining product references, with no unreferenced garments.':'');
+        const refs=rebuild?photos.slice(1):[reference];
+        const check=await inspectWardrobeImage(instructions,[{inlineData:candidate},...refs],geminiKey,fetchImage);
+        return check.matches===true;
+      };
+      if(!await matches(image)){
+        if(!fallbackModel)return sendJson(response,422,{error:'다른 옷이 섞였거나 선택한 옷과 달라 사진을 적용하지 않았어요.'});
+        const retry=await generate(prompts.outfit+' The SECOND image is the only outer garment. Wear just the product references, with the outer garment over the referenced inner top. Preserve its exact cut, color, fabric and closures. Ignore all clothing in the first image.',[fallbackModel,...photos.slice(1)]);
+        if(!retry.ok)return sendJson(response,502,{error:`${await geminiError(retry)} (HTTP ${retry.status})`});
+        const retryResult=await retry.json();
+        image=findImage(retryResult.candidates?.[0]?.content?.parts||[]);
+        if(!image||!await matches(image,true))return sendJson(response,422,{error:'선택한 옷으로 다시 만들었지만 착장이 달라 사진을 적용하지 않았어요.'});
+      }
     }
     if(!image)return sendJson(response,502,{error:'완성된 이미지를 받지 못했어요.'});
     return sendJson(response,200,{
@@ -302,7 +318,7 @@ export function createFittingServer({ apiKey = process.env.OPENAI_API_KEY, gemin
     try {
       const pathname = new URL(request.url, 'http://localhost').pathname;
       if (request.method === 'GET' && pathname === '/api/fitting/status') {
-        return sendJson(response, 200, { configured: Boolean(geminiKey || apiKey), provider: geminiKey ? 'gemini' : apiKey ? 'openai' : null, wardrobeMedia: Boolean(geminiKey), outerRemoval: Boolean(geminiKey), verifiedOuterRemoval: Boolean(geminiKey), verifiedOuterReplacement: Boolean(geminiKey), verifiedShortTop: Boolean(geminiKey), rackProfile: Boolean(geminiKey), rightFacingRack: Boolean(geminiKey) });
+        return sendJson(response, 200, { configured: Boolean(geminiKey || apiKey), provider: geminiKey ? 'gemini' : apiKey ? 'openai' : null, wardrobeMedia: Boolean(geminiKey), outerRemoval: Boolean(geminiKey), verifiedOuterRemoval: Boolean(geminiKey), verifiedOuterReplacement: Boolean(geminiKey), outerReplacementFallback: Boolean(geminiKey), verifiedShortTop: Boolean(geminiKey), rackProfile: Boolean(geminiKey), rightFacingRack: Boolean(geminiKey) });
       }
       if (request.method === 'POST' && pathname === '/api/wardrobe/media') {
         return await wardrobeMedia(request,response,geminiKey,fetchImage);
