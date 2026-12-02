@@ -47,7 +47,7 @@ function pngFromDataUrl(value, maxSize) {
   return { bytes, width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
 }
 
-function promptFor(category, operation) {
+function promptFor(category, operation, innerTop) {
   const outerInstruction = operation === 'add'
     ? 'Add the selected jacket over the current outfit and wear it open. Do not replace the existing inner top.'
     : 'Replace just the existing outer garment with the selected outer garment.';
@@ -55,6 +55,7 @@ function promptFor(category, operation) {
     'A precise, photorealistic single-garment edit of image 1. Image 1 is the source for the person, pose, framing, background and all garments that are staying.',
     'Image 2 is a reference for the one new garment only. Match its color, pattern, material, silhouette and visible details. Render it with believable seams, shadows and drape.',
     editRules[category],
+    category==='top'&&innerTop===true?'Remove the old inner garment in full, including its collar, neckline, placket, visible cuffs, and hem. The selected top must be the only garment under the jacket. If the replacement is a lace-trim V-neck knit, show its complete V neckline and natural skin above it with no old collar or undershirt. Preserve the jacket and lapels.':'',
     category === 'outer' ? outerInstruction : '',
     'Edit only where the mask is transparent. Preserve camera, scale, orientation, body shape and all pixels outside the editable region. Do not add accessories, change other items, or reframe the shot.',
   ].join(' ');
@@ -103,8 +104,9 @@ async function editWithGemini(response, geminiKey, fetchImage, body, source, ref
       headers: { 'content-type': 'application/json', 'x-goog-api-key': geminiKey },
       body: JSON.stringify({
         contents: [{ parts: [
-          { text: promptFor(body.category, body.operation).replace('Edit only where the mask is transparent.', "Edit only the selected item’s region. Keep the face and all other garments unchanged.") },
+          { text: promptFor(body.category, body.operation, body.innerTop).replace('Edit only where the mask is transparent.', "Edit only the selected item’s region. Keep the face and all other garments unchanged.") },
           photo(source), photo(reference),
+          ...(Array.isArray(body.details)?body.details.slice(0,2).map(wardrobePhoto).filter(Boolean):[]),
         ] }],
         generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: '2:3', imageSize: '1K' } },
       }),
@@ -146,7 +148,7 @@ async function editImage(request, response, apiKey, geminiKey, fetchImage) {
   form.append('image[]', new Blob([source.bytes], { type: 'image/png' }), 'current-fitting.png');
   form.append('image[]', new Blob([reference.bytes], { type: 'image/png' }), 'selected-garment.png');
   form.set('mask', new Blob([mask.bytes], { type: 'image/png' }), 'edit-area.png');
-  form.set('prompt', promptFor(body.category, body.operation));
+  form.set('prompt', promptFor(body.category, body.operation, body.innerTop));
 
   try {
     const upstream = await fetchImage('https://api.openai.com/v1/images/edits', {
@@ -171,6 +173,67 @@ async function editImage(request, response, apiKey, geminiKey, fetchImage) {
   }
 }
 
+const garmentModelUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite';
+function wardrobePhoto(value) {
+  if (typeof value !== 'string') return null;
+  const match = /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/]+={0,2})$/.exec(value);
+  if (!match || match[2].length > 4 * 1024 * 1024) return null;
+  return { inlineData: { mimeType: match[1], data: match[2] } };
+}
+
+async function wardrobeMedia(request, response, geminiKey, fetchImage) {
+  if (!fromLocalPage(request)) return sendJson(response, 403, { error: 'WORN WELL 화면에서 다시 시도해 주세요.' });
+  if (!geminiKey) return sendJson(response, 503, { error: '사진 분석 및 추가 이미지에는 Gemini 설정이 필요해요.' });
+  const body = await readJson(request);
+  const photos = Array.isArray(body?.photos) && body.photos.length <= 7 ? body.photos.map(wardrobePhoto) : [];
+  const prompts = {
+    classify: 'These photos describe a single clothing item. Ignore people and other styling. Return JSON only: {"name":"short Korean garment name with color","category":"top|bottom|shoes|hat|outer","color":"#rrggbb","mood":"minimal|street|classic|soft","warmth":1,"formal":0,"wet":0}. warmth 1 light through 3 warm, formal 0 casual through 2 formal, wet 1 only if visibly suitable for wet conditions. If item type cannot be determined, return {"category":null}.',
+    hanger: 'Create a photorealistic isolated product cutout of the exact garment in the references hanging at a strong three-quarter side angle on a natural wooden hanger with a silver hook. Use clip hangers for pants and skirts. Show the entire piece, no person, no rail, no floor shadow, pure white background. Preserve exact colors, textures and details.',
+    side: 'Show the same person and exact outfit as the first input, turned to a true 90-degree profile, full body on pure white. Preserve all clothing, hair, body proportions, shoes and scale. Use additional product photos only to recover the selected garment details.',
+    back: 'Show the same person and exact outfit as the first input, turned 180 degrees to face away, full body on pure white. Preserve all clothing, hair, body proportions, shoes and scale. Use additional product photos only to recover the selected garment details.',
+    removeOuter: 'Edit the first full-body front photo. Remove only the outermost jacket or coat and use the subsequent wardrobe photos to faithfully reveal and reconstruct the exact inner top. Do not add any outer layer. Preserve the face, pose, hair, body, shorts or trousers, shoes, full-body framing, and white background.',
+    outfit: 'Create a full-body front view of the person in the FIRST photo, wearing every wardrobe item in the subsequent product photos. Keep identity, face, hair, body proportions, pose and camera framing. Preserve actual colors, materials, layers and shoe shapes from the references. Pure white studio. Wear only the referenced items: remove any clothing in the model photo that is not present in the product references. No additions.',
+  };
+  if (!Object.hasOwn(prompts, body?.operation)||!photos.length||photos.some(photo=>!photo)) {
+    return sendJson(response, 400, { error: '옷 사진과 요청 종류를 확인해 주세요.' });
+  }
+  const classify=body.operation==='classify';
+  const modelUrl=classify?garmentModelUrl:geminiModelUrl;
+  try {
+    const upstream=await fetchImage(`${modelUrl}:generateContent`, {
+      method:'POST',
+      headers:{'content-type':'application/json','x-goog-api-key':geminiKey},
+      body:JSON.stringify({
+        contents:[{parts:[{text:prompts[body.operation]},...photos]}],
+        generationConfig:classify?{responseMimeType:'application/json'}:{
+          responseModalities:['IMAGE'],imageConfig:{aspectRatio:'2:3',imageSize:'1K'}
+        }
+      }),
+      signal:AbortSignal.timeout(classify?20_000:180_000)
+    });
+    if(!upstream.ok)return sendJson(response,502,{error:`${await geminiError(upstream)} (HTTP ${upstream.status})`});
+    const result=await upstream.json();
+    const parts=(result.candidates?.[0]?.content?.parts||[]).filter(part=>!part.thought);
+    if(classify){
+      const item=JSON.parse(parts.map(part=>part.text||'').join(''));
+      if(!Object.hasOwn(editRules,item?.category))return sendJson(response,422,{error:'어떤 종류의 옷인지 확인해 주세요.'});
+      return sendJson(response,200,{
+        category:item.category,name:typeof item.name==='string'?item.name.trim().slice(0,30):'',
+        color:/^#[0-9a-f]{6}$/i.test(item.color)?item.color:'#777777',
+        mood:['minimal','street','classic','soft'].includes(item.mood)?item.mood:'minimal',
+        warmth:[1,2,3].includes(item.warmth)?item.warmth:2,
+        formal:[0,1,2].includes(item.formal)?item.formal:1,
+        wet:item.wet===1?1:0
+      });
+    }
+    const image=parts.find(part=>part.inlineData?.data&&/^image\/(?:png|jpeg|webp)$/.test(part.inlineData.mimeType))?.inlineData;
+    if(!image)return sendJson(response,502,{error:'완성된 이미지를 받지 못했어요.'});
+    return sendJson(response,200,{image:`data:${image.mimeType};base64,${image.data}`});
+  }catch{
+    return sendJson(response,502,{error:'사진을 처리하지 못했어요. 다시 시도해 주세요.'});
+  }
+}
+
 export function createFittingServer({ apiKey = process.env.OPENAI_API_KEY, geminiKey = process.env.GEMINI_API_KEY?.trim(), fetchImage = fetch } = {}) {
   return createServer(async (request, response) => {
     const host = request.headers.host || '';
@@ -180,7 +243,10 @@ export function createFittingServer({ apiKey = process.env.OPENAI_API_KEY, gemin
     try {
       const pathname = new URL(request.url, 'http://localhost').pathname;
       if (request.method === 'GET' && pathname === '/api/fitting/status') {
-        return sendJson(response, 200, { configured: Boolean(geminiKey || apiKey), provider: geminiKey ? 'gemini' : apiKey ? 'openai' : null });
+        return sendJson(response, 200, { configured: Boolean(geminiKey || apiKey), provider: geminiKey ? 'gemini' : apiKey ? 'openai' : null, wardrobeMedia: Boolean(geminiKey), outerRemoval: Boolean(geminiKey) });
+      }
+      if (request.method === 'POST' && pathname === '/api/wardrobe/media') {
+        return await wardrobeMedia(request,response,geminiKey,fetchImage);
       }
       if (request.method === 'POST' && pathname === '/api/fitting/edit') {
         return await editImage(request, response, apiKey, geminiKey, fetchImage);
