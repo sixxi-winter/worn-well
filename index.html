@@ -157,14 +157,31 @@ dialog::backdrop{background:#18181866}
 .stage[data-photo-unavailable] .model-photo,.stage[data-photo-loading] .model-photo{visibility:hidden}
 .model-empty{position:absolute;top:50%;left:50%;width:80%;margin:0;transform:translate(-50%,-50%);text-align:center;color:var(--muted);font-size:14px}
 #saveLook[aria-pressed=true]{border-color:#777;background:#f3f3f3}
-.saved-looks{margin:16px 0 12px;padding-top:14px;border-top:1px solid var(--line)}
-.saved-looks h3{margin:0 0 10px;font-size:21px}
-.saved-looks-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:10px}
+.saved-look-trigger{position:fixed;z-index:4;right:clamp(14px,3vw,32px);bottom:max(16px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;background:#fff;box-shadow:0 4px 18px #0002}
+.saved-look-trigger svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.saved-look-count{min-width:19px;padding:0 4px;border-radius:20px;background:#181818;color:#fff;text-align:center;font-size:11px}
+#savedLooksDialog{width:min(94vw,800px);max-width:none;max-height:92svh;padding:clamp(15px,3vw,28px);border-radius:16px}
+.saved-looks-head,.saved-look-nav{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.saved-looks-head h2{margin:0;font-size:23px}
+.saved-looks-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.25fr) minmax(0,1fr);gap:clamp(5px,2vw,18px);align-items:center;margin:16px 0;touch-action:pan-y;user-select:none}
 .saved-look-card{min-width:0;padding:0;overflow:hidden;border:1px solid var(--line);border-radius:9px;background:#fff;text-align:left}
-.saved-look-preview{display:grid;place-items:center;min-height:126px;background:#f8f8f8}
-.saved-look-preview>img{display:block;width:100%;height:152px;object-fit:contain}
+.saved-look-card.is-current{grid-column:2;grid-row:1;box-shadow:0 8px 25px #0002}
+.saved-look-card.is-previous{grid-column:1;grid-row:1}
+.saved-look-card.is-next{grid-column:3;grid-row:1}
+.saved-look-card:not(.is-current){opacity:.7;transform:scale(.92)}
+.saved-look-card:not(.is-current):hover{opacity:1}
+.saved-look-preview{display:grid;place-items:center;height:clamp(150px,35svh,345px);background:#f8f8f8}
+.saved-look-card:not(.is-current) .saved-look-preview{height:clamp(90px,23svh,230px)}
+.saved-look-preview>img{display:block;width:100%;height:100%;min-height:0;object-fit:contain;pointer-events:none}
 .saved-look-pieces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;width:100%;padding:5px}
+.saved-look-pieces .swatch,.saved-look-pieces img{height:clamp(24px,7svh,58px)}
 .saved-look-card strong{display:block;padding:8px 10px;font-size:12px;overflow-wrap:anywhere}
+.saved-look-card:not(.is-current) strong{display:none}
+.saved-look-nav button:disabled{opacity:.35;cursor:default}
+@media(prefers-reduced-motion:no-preference){
+ .saved-look-card{animation:saved-card-enter .24s ease-out both}
+ @keyframes saved-card-enter{from{opacity:.35;translate:var(--saved-enter,0) 0}to{translate:0 0}}
+}
 </style>
 </head>
 <body>
@@ -226,11 +243,10 @@ dialog::backdrop{background:#18181866}
 </section>
 <aside class="closet-teaser" id="closetTeaser">
  <a class="closet-teaser-link" id="closetTeaserLink" href="#closet" draggable="false"><span class="closet-teaser-title">내 옷장 <span aria-hidden="true">→</span></span><div class="closet-teaser-art" id="closetTeaserArt" aria-hidden="true"></div></a>
- <section class="saved-looks" aria-labelledby="savedLooksHeading">
-  <h3 id="savedLooksHeading">저장한 코디</h3>
-  <p class="hint" id="savedLooksEmpty">피팅룸에서 코디를 저장하면 여기에 표시돼요.</p>
-  <div class="saved-looks-grid" id="savedLooksGrid"></div>
- </section>
+ <button class="pill saved-look-trigger" id="openSavedLooks" type="button" aria-haspopup="dialog">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11h14V8M10 12h4"/></svg>
+  <span>코디 보관함</span><span class="saved-look-count" id="savedLooksCount" hidden></span>
+ </button>
 </aside>
 <section class="closet" id="closet" aria-labelledby="closetHeading" hidden>
  <a class="closet-back" href="#today">← 오늘의 코디</a>
@@ -241,6 +257,16 @@ dialog::backdrop{background:#18181866}
 </section>
 </div>
 </main>
+<dialog id="savedLooksDialog" aria-labelledby="savedLooksHeading">
+ <div class="saved-looks-head"><h2 id="savedLooksHeading">코디 보관함</h2><button class="quiet" type="button" data-close>닫기</button></div>
+ <p class="hint" id="savedLooksEmpty">피팅룸에서 코디를 저장하면 여기에 표시돼요.</p>
+ <div class="saved-looks-grid" id="savedLooksGrid"></div>
+ <div class="saved-look-nav" id="savedLooksNav" hidden>
+  <button class="quiet" id="savedLookPrev" type="button" aria-label="이전 코디">←</button>
+  <span class="eyebrow" id="savedLookPosition" aria-live="polite"></span>
+  <button class="quiet" id="savedLookNext" type="button" aria-label="다음 코디">→</button>
+ </div>
+</dialog>
 <dialog id="weatherDialog"><form id="weatherForm"><h2>오늘의 날씨</h2><div class="fields"><label>기온 (°C)<input name="temp" type="number" min="-50" max="60" required></label><label>습도 (%)<input name="humidity" type="number" min="0" max="100" required></label><label>하늘<select name="sky"><option>맑음</option><option>흐림</option><option>비</option><option>눈</option></select></label><label>계절<select name="season"><option>봄</option><option>여름</option><option>가을</option><option>겨울</option></select></label></div><div class="actions"><button class="quiet" type="button" data-close>취소</button><button class="primary">추천에 적용</button></div></form></dialog>
 <dialog id="modelDialog"><form id="modelForm"><h2>내 모델 등록</h2><label>모델 이름<input name="name" maxlength="24" placeholder="예: 나의 모델"></label><label>정면 전신 사진<input name="photo" type="file" accept="image/*" required></label><p class="hint">정면 전신 사진을 등록하세요.</p><div class="actions"><button class="quiet" id="resetModel" type="button">기본 모델 사용</button><button class="quiet" type="button" data-close>취소</button><button class="primary">모델 저장</button></div></form></dialog>
 
@@ -337,7 +363,7 @@ try {
  });
 } catch {}
 if(!saved)try{saved=JSON.parse(localStorage.getItem('ondo-v1'));}catch{}
-const state={items:[],model:null,occasion:'daily',mood:'minimal',manual:{},notes:{},fittings:{},fittingViews:{},innerTopEdits:{},savedLooks:[],...saved};
+const state={items:[],model:null,occasion:'daily',mood:'minimal',manual:{},notes:{},fittings:{},fittingViews:{},innerTopEdits:{},coatEdits:{},bootcutEdits:{},verifiedRemovals:{},savedLooks:[],...saved};
 let selectedDate=dateKey(), weatherSource='예시 날씨', weatherLocation=null, weatherRequest=null;
 const exampleWeather=key=>({temp:16,humidity:54,sky:'맑음',season:seasonOf(key)});
 if(saved?.weather&&!saved.manual)state.manual[selectedDate]=saved.weather;
@@ -362,7 +388,7 @@ state.items.push(...missingPhotographedItems);
 state.newRecommendationItems??=state.items.filter(item=>!photographedItems.has(item.id)).map(item=>item.id);
 const newRecommendationItems=new Set(state.newRecommendationItems), revealedNewItems=new Set();
 function save(){
- const data={items:state.items,model:state.model,occasion:state.occasion,mood:state.mood,manual:state.manual,notes:state.notes,fittings:state.fittings,fittingViews:state.fittingViews,innerTopEdits:state.innerTopEdits,savedLooks:state.savedLooks,newRecommendationItems:[...newRecommendationItems]};
+ const data={items:state.items,model:state.model,occasion:state.occasion,mood:state.mood,manual:state.manual,notes:state.notes,fittings:state.fittings,fittingViews:state.fittingViews,innerTopEdits:state.innerTopEdits,coatEdits:state.coatEdits,bootcutEdits:state.bootcutEdits,verifiedRemovals:state.verifiedRemovals,savedLooks:state.savedLooks,newRecommendationItems:[...newRecommendationItems]};
  const report=()=>$('status').textContent='저장 공간을 사용할 수 없어 이번 변경은 현재 화면에만 적용됩니다.';
  try{
   if(db){
@@ -666,34 +692,85 @@ function updateSaveLook(){
  button.setAttribute('aria-pressed',String(saved));
  button.textContent=saved?'코디 저장됨':'코디 저장';
 }
+let savedLookIndex=0,savedLookDirection=0;
 function renderSavedLooks(){
  const itemsById=new Map(state.items.map(item=>[String(item.id),item]));
+ const order=['top','bottom','shoes','outer','hat'];
+ const looks=state.savedLooks.map(entry=>entry.ids.map(id=>itemsById.get(id)))
+  .filter(items=>items.length&&items.every(Boolean))
+  .map(items=>({items:items.sort((a,b)=>order.indexOf(a.category)-order.indexOf(b.category)),modelKey:modelKey()}));
+ savedLookIndex=Math.max(0,Math.min(savedLookIndex,looks.length-1));
  const cards=[];
- for(const entry of state.savedLooks){
-  const items=entry.ids.map(id=>itemsById.get(id));
-  if(items.some(item=>!item)||!items.length)continue;
-  const order=['top','bottom','shoes','outer','hat'];
-  items.sort((a,b)=>order.indexOf(a.category)-order.indexOf(b.category));
-  const look={items,modelKey:modelKey()};
+ for(const [offset,position] of [[-1,'previous'],[0,'current'],[1,'next']]){
+  const look=looks[savedLookIndex+offset];
+  if(!look)continue;
   const card=document.createElement('button'),preview=document.createElement('div'),label=document.createElement('strong');
-  card.type='button';card.className='saved-look-card';
+  card.type='button';card.className='saved-look-card is-'+position;
+  const title=look.items.map(item=>item.name).join(' · ');
+  card.setAttribute('aria-label',(offset===0?'이 코디 입어보기: ':offset<0?'이전 코디: ':'다음 코디: ')+title);
   preview.className='saved-look-preview';
   const photo=fittingPhoto(look);
   if(photo){
-   const image=document.createElement('img');image.src=photo;image.alt='';image.loading='lazy';
+   const image=document.createElement('img');
+   image.src=photo;image.alt='';image.loading='lazy';image.draggable=false;
    preview.append(image);
   }else{
    const pieces=document.createElement('div');pieces.className='saved-look-pieces';
-   pieces.append(...items.map(piece));preview.append(pieces);
+   pieces.append(...look.items.map(piece));preview.append(pieces);
   }
-  label.textContent=items.map(item=>item.name).join(' · ');
+  label.textContent=title;
   card.append(preview,label);
-  card.onclick=()=>selectManualLook(look);
+  card.onclick=event=>{
+   if(event?.detail&&Date.now()-savedSwipeAt<350)return;
+   if(offset){moveSavedLook(offset);return;}
+   $('savedLooksDialog').close();
+   selectManualLook(look);
+  };
   cards.push(card);
  }
- $('savedLooksGrid').replaceChildren(...cards);
- $('savedLooksEmpty').hidden=!!cards.length;
+ const grid=$('savedLooksGrid');
+ grid.setAttribute('style','--saved-enter:'+savedLookDirection*18+'px');
+ grid.replaceChildren(...cards);
+ $('savedLooksCount').textContent=String(looks.length);
+ $('savedLooksCount').hidden=!looks.length;
+ $('savedLooksEmpty').hidden=!!looks.length;
+ $('savedLooksNav').hidden=!looks.length;
+ $('savedLookPosition').textContent=looks.length?`${savedLookIndex+1} / ${looks.length}`:'';
+ $('savedLookPrev').disabled=savedLookIndex===0;
+ $('savedLookNext').disabled=savedLookIndex>=looks.length-1;
 }
+function moveSavedLook(step){
+ const arrow=$(step<0?'savedLookPrev':'savedLookNext');
+ if(arrow.disabled)return;
+ const active=document.activeElement;
+ savedLookIndex+=step;savedLookDirection=step;
+ renderSavedLooks();
+ if(active?.classList?.contains('saved-look-card'))$('savedLooksGrid').querySelector('.is-current')?.focus();
+}
+$('openSavedLooks').onclick=()=>{
+ savedLookIndex=0;savedLookDirection=0;
+ renderSavedLooks();openDialog('savedLooksDialog');
+};
+$('savedLookPrev').onclick=()=>moveSavedLook(-1);
+$('savedLookNext').onclick=()=>moveSavedLook(1);
+$('savedLooksDialog').addEventListener('keydown',event=>{
+ if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight')return;
+ event.preventDefault();moveSavedLook(event.key==='ArrowLeft'?-1:1);
+});
+let savedSwipeStart=null,savedSwipeAt=0;
+const savedLookGrid=$('savedLooksGrid');
+savedLookGrid.addEventListener('pointerdown',event=>{
+ if(event.button===0)savedSwipeStart={id:event.pointerId,x:event.clientX,y:event.clientY};
+});
+savedLookGrid.addEventListener('pointercancel',()=>{savedSwipeStart=null;});
+savedLookGrid.addEventListener('pointerup',event=>{
+ const start=savedSwipeStart;savedSwipeStart=null;
+ if(!start||event.pointerId!==start.id)return;
+ const dx=event.clientX-start.x,dy=event.clientY-start.y;
+ if(Math.abs(dx)<35||Math.abs(dx)<Math.abs(dy))return;
+ savedSwipeAt=Date.now();
+ moveSavedLook(dx<0?1:-1);
+});
 $('saveLook').onclick=()=>{
  if(!currentLook?.items.length||fittingTask)return;
  const ids=JSON.parse(outfitItemsKey(currentLook));
@@ -751,21 +828,49 @@ function itemButton(item,className){
 }
 const closetCategories=['outer','top','bottom','shoes','hat'];
 const closetRackCutouts=new Set(['tailored-0','tailored-1','tailored-2','meeting-0','meeting-1','meeting-2','denim-0','denim-1','original-1']);
+function matchingRackProfile(item){
+ if(isBootcut(item)&&!closetRackCutouts.has(item.id)&&/데님|진|청바지|jeans|denim/i.test(item.name))return 'assets/closet-profile-bootcut.png';
+ const gray=/그레이|회색|grey|gray/i;
+ const mockNeck=/하이\s*넥|모크\s*넥|터틀\s*넥|반목|목\s*티|캡\s*소매|목폴라|mock\s*neck|cap\s*sleeve/i;
+ if(item.category==='top'){
+  if(/와인|버건디|burgundy|wine/i.test(item.name)&&/레이스|lace/i.test(item.name)&&/니트|knit/i.test(item.name))return 'assets/closet-profile-lace-knit.png';
+  const grayTop=state.items.find(candidate=>candidate.category==='top'&&!closetRackCutouts.has(candidate.id)&&gray.test(candidate.name)&&mockNeck.test(candidate.name));
+  return item===grayTop?'assets/closet-profile-grey-top.png':'';
+ }
+ if(item.category!=='outer'||closetRackCutouts.has(item.id)||outerLength(item)==='long')return '';
+ const custom=state.items.filter(candidate=>candidate.category==='outer'&&!closetRackCutouts.has(candidate.id)&&outerLength(candidate)!=='long');
+ const puffer=/패딩|퍼퍼|퀼팅|puffer|quilt/i;
+ const black=/블랙|검정|검은|흑색|black/i;
+ if(item===custom.find(candidate=>puffer.test(candidate.name)&&black.test(candidate.name)))return 'assets/closet-profile-black-puffer.png';
+ const hood=/후드|후디|hood/i;
+ const highNeck=/하이\s*넥|스탠드\s*칼라|하이\s*칼라|high\s*neck|stand\s*collar/i;
+ const hooded=custom.find(candidate=>!puffer.test(candidate.name)&&hood.test(candidate.name));
+ const standCollar=custom.find(candidate=>!puffer.test(candidate.name)&&!hood.test(candidate.name)&&highNeck.test(candidate.name));
+ if(item===hooded)return 'assets/closet-profile-hooded.png';
+ if(item===standCollar)return 'assets/closet-profile-stand-collar.png';
+ return '';
+}
 function closetCard(item,interactive){
  const card=document.createElement('article');
  if(item.category==='bottom')card.className='rack-bottom';
  const content=interactive?itemButton(item,'item-button rack-piece'):document.createElement('span');
  if(!interactive)content.className='rack-piece';
- if(item.rackPhoto||closetRackCutouts.has(item.id)){
+ const profile=matchingRackProfile(item);
+ if(profile||item.rackPhoto||closetRackCutouts.has(item.id)){
   const cutout=document.createElement('span');
   const photo=document.createElement('img');
-  photo.src=item.rackPhoto||'assets/closet-rack-'+item.id+'.png';
+  photo.src=profile||item.rackPhoto||'assets/closet-rack-'+item.id+'.png';
   photo.alt='';
   photo.draggable=false;
   cutout.className='swatch rack-cutout';
   cutout.append(photo);
   card.className+=' has-rack-cutout';
   content.append(cutout);
+ }else if(['top','bottom','outer'].includes(item.category)&&photosOf(item).length){
+  const pending=document.createElement('span');
+  pending.className='swatch';
+  pending.textContent='행거 사진 준비 전';
+  content.append(pending);
  }else content.append(piece(item));
  if(interactive){
   const label=document.createElement('strong');
@@ -881,18 +986,23 @@ $('angleForward').onclick=()=>stepModelAngle(1);
 $('angleBackward').onclick=()=>stepModelAngle(-1);
 const portrait=$('modelPhoto');
 const modelCutout=$('modelCutout');
-portrait.addEventListener('load',()=>{
- renderModelCutout();
- $('stage').removeAttribute('data-photo-loading');
-});
+let activePortraitRender=0;
+let identityReference=null;
+async function showLoadedPortrait(){
+ const renderId=++activePortraitRender;
+ await renderModelCutout(renderId);
+ if(renderId===activePortraitRender)$('stage').removeAttribute('data-photo-loading');
+}
+portrait.addEventListener('load',()=>{void showLoadedPortrait();});
 portrait.addEventListener('error',()=>{
+ activePortraitRender++;
  modelCutout.hidden=true;
  $('stage').removeAttribute('data-photo-loading');
  $('stage').setAttribute('data-photo-unavailable','');
  $('modelEmpty').hidden=false;
  $('modelEmpty').textContent='착장 사진을 불러오지 못했어요.';
 });
-function renderModelCutout(){
+async function renderModelCutout(renderId){
  modelCutout.hidden=true;
  if(!portrait.naturalWidth||!modelCutout.getContext)return;
  // Keep the source photo intact for fitting generation and isolate only its studio backdrop.
@@ -945,6 +1055,11 @@ function renderModelCutout(){
  }
  ctx.putImageData(frame,0,0);
  const placement=portraitPlacement(pixels,width,height);
+ const savedPhoto=currentLook&&state.fittings[fittingKey(currentLook)];
+ if(placement&&selectedModelView==='front'&&savedPhoto===portrait.getAttribute('src')){
+  try{await preserveFace(ctx,placement,width,height,state.model?.photo||defaultPhoto);}catch{}
+ }
+ if(renderId!==activePortraitRender)return;
  const outputHeight=1100,outputWidth=748;
  modelCutout.width=outputWidth;modelCutout.height=outputHeight;
  const output=modelCutout.getContext('2d');
@@ -959,6 +1074,48 @@ function renderModelCutout(){
   output.drawImage(source,(outputWidth-width*scale)/2,(outputHeight-height*scale)/2,width*scale,height*scale);
  }
  modelCutout.hidden=false;
+}
+function getIdentityReference(src){
+ if(identityReference?.src!==src){
+  const pending=loadFittingImage(src).then(photo=>{
+   const scale=Math.min(1,1100/photo.naturalHeight);
+   const width=Math.round(photo.naturalWidth*scale),height=Math.round(photo.naturalHeight*scale);
+   const canvas=fittingCanvas(width,height),ctx=canvas.getContext('2d',{willReadFrequently:true});
+   ctx.drawImage(photo,0,0,width,height);
+   const placement=portraitPlacement(ctx.getImageData(0,0,width,height).data,width,height);
+   return {canvas,placement};
+  });
+  identityReference={src,pending};
+ }
+ return identityReference.pending;
+}
+function identityPlacement(target,reference){
+ const height=target.bottom-target.top+1;
+ const referenceHeight=reference.bottom-reference.top+1;
+ const scale=height/referenceHeight;
+ return {scale,x:target.center-reference.center*scale,y:target.top-reference.top*scale,height};
+}
+async function preserveFace(ctx,placement,width,height,src){
+ const reference=await getIdentityReference(src);
+ if(!reference.placement)return;
+ const {scale,x,y,height:body}=identityPlacement(placement,reference.placement);
+ const face=fittingCanvas(width,height),faceContext=face.getContext('2d');
+ faceContext.drawImage(reference.canvas,x,y,reference.canvas.width*scale,reference.canvas.height*scale);
+ // Keep the jaw inside the opaque part of the mask and fade only across the neck.
+ const matte=fittingCanvas(width,height),mask=matte.getContext('2d');
+ const {center,top}=placement;
+ const gradient=mask.createLinearGradient(0,top+body*.152,0,top+body*.179);
+ gradient.addColorStop(0,'#000');
+ gradient.addColorStop(1,'#0000');
+ mask.fillStyle=gradient;
+ mask.filter='blur('+Math.max(1,Math.round(body*.003))+'px)';
+ const outline=[[-.079,-.012],[.079,-.012],[.081,.084],[.066,.125],[.045,.148],[.038,.182],
+  [-.038,.182],[-.045,.148],[-.066,.125],[-.081,.084]];
+ traceRegion(mask,outline,{x:center,y:top,width:body,height:body});
+ mask.fill();
+ faceContext.globalCompositeOperation='destination-in';
+ faceContext.drawImage(matte,0,0);
+ ctx.drawImage(face,0,0);
 }
 function portraitPlacement(pixels,width,height){
  const rows=[];
@@ -1055,10 +1212,14 @@ function fittingPhoto(look){
 }
 // Normalized to the portrait, from the proportions in the existing full-body studio photos.
 const fittingRegions={
+ fullTop:[[.39,.181],[.45,.175],[.55,.175],[.61,.181],[.71,.22],[.775,.315],[.8,.50],[.785,.59],[.711,.606],[.652,.526],[.348,.526],[.289,.606],[.215,.59],[.2,.50],[.225,.315],[.29,.22]],
  top:[[.43,.208],[.48,.241],[.55,.234],[.59,.219],[.65,.231],[.703,.298],[.715,.503],[.63,.508],[.607,.461],[.388,.477],[.352,.506],[.284,.504],[.292,.345],[.324,.243]],
  underOuter:[[.414,.183],[.458,.173],[.543,.173],[.595,.185],[.623,.228],[.634,.307],[.625,.403],[.639,.474],[.594,.509],[.404,.509],[.365,.471],[.376,.385],[.37,.301],[.385,.231]],
  outer:[[.421,.207],[.489,.249],[.545,.239],[.607,.214],[.669,.236],[.724,.343],[.735,.505],[.649,.512],[.645,.496],[.353,.497],[.35,.513],[.265,.505],[.272,.348],[.321,.242]],
+ bootcut:[[.338,.408],[.662,.408],[.71,.489],[.697,.598],[.69,.70],[.735,.82],[.778,.922],[.603,.938],[.397,.938],[.222,.922],[.265,.82],[.31,.70],[.303,.598],[.29,.489]],
  bottom:[[.351,.399],[.645,.399],[.682,.479],[.636,.576],[.66,.771],[.657,.892],[.343,.892],[.339,.771],[.363,.572],[.325,.482]],
+ shortOuter:[[.38,.18],[.46,.17],[.54,.17],[.62,.18],[.72,.23],[.79,.34],[.8,.53],[.75,.57],[.65,.56],[.35,.56],[.25,.57],[.20,.53],[.21,.34],[.28,.23]],
+ longCoat:[[.375,.195],[.46,.183],[.54,.183],[.625,.195],[.718,.23],[.774,.33],[.805,.55],[.755,.64],[.738,.845],[.685,.909],[.315,.909],[.262,.845],[.245,.64],[.195,.55],[.226,.33],[.282,.23]],
  jacketAdd:[[.422,.209],[.489,.252],[.545,.243],[.607,.213],[.677,.231],[.72,.286],[.758,.485],[.722,.515],[.649,.511],[.649,.486],[.351,.486],[.351,.511],[.277,.515],[.242,.49],[.281,.293],[.325,.234]],
  shoes:[[.322,.816],[.678,.816],[.713,.959],[.286,.959]],
  boots:[[.314,.646],[.686,.646],[.713,.959],[.286,.959]],
@@ -1085,8 +1246,28 @@ function traceRegion(ctx,polygon,box){
 function isInnerTopEdit(item,baseItems){
  return item.category==='top'&&baseItems.some(garment=>garment.category==='outer');
 }
+function outerLength(item){
+ if(item.outerLength==='short'||item.outerLength==='long')return item.outerLength;
+ if(/롱\s*(코트|패딩)|(?:무릎|종아리|발목).*(코트|기장)|long\s*coat|full[- ]length/i.test(item.name))return 'long';
+ if(/숏\s*코트|크롭|후드|하이넥|hood|cropped/i.test(item.name))return 'short';
+ return 'reference';
+}
+function needsReferenceOuterEdit(item,baseItems){
+ return item.category==='outer'&&[item,...baseItems.filter(garment=>garment.category==='outer')]
+  .some(garment=>!photographedItems.has(garment.id));
+}
+function isBootcut(item){
+ return item.category==='bottom'&&/부츠[ -]*컷|세미[ -]*부츠[ -]*컷|boot[ -]*cut|플레어.+(?:데님|팬츠|진)/i.test(item.name);
+}
 function editPolygon(item,baseItems){
+ if(isBootcut(item)||item.category==='bottom'&&baseItems.some(isBootcut))return fittingRegions.bootcut;
+ if(needsReferenceOuterEdit(item,baseItems)){
+  const old=baseItems.find(garment=>garment.category==='outer');
+  if(outerLength(item)!=='short'||(old&&outerLength(old)==='long'))return fittingRegions.longCoat;
+  return fittingRegions.shortOuter;
+ }
  if(isInnerTopEdit(item,baseItems))return fittingRegions.underOuter;
+ if(item.category==='top')return fittingRegions.fullTop;
  if(item.category==='outer'&&!baseItems.some(garment=>garment.category==='outer'))return fittingRegions.jacketAdd;
  if(item.category==='shoes'&&[item,...baseItems.filter(garment=>garment.category==='shoes')].some(garment=>/부츠|boots?/i.test(garment.name)))return fittingRegions.boots;
  return fittingRegions[item.category];
@@ -1113,6 +1294,8 @@ async function createFittingPhoto(edit){
   body:JSON.stringify({
    category:edit.item.category,
    innerTop:isInnerTopEdit(edit.item,edit.baseItems),
+   outerLength:edit.item.category==='outer'?outerLength(edit.item):undefined,
+   bootcut:isBootcut(edit.item),
    operation:edit.baseItems.some(item=>item.category===edit.item.category)?'replace':'add',
    source:source.toDataURL(),reference:reference.toDataURL(),mask:mask.toDataURL(),
    details:await Promise.all(photosOf(edit.item).slice(1,3).map(photo=>resizedWardrobePhoto(photo,640))),
@@ -1122,8 +1305,8 @@ async function createFittingPhoto(edit){
  if(!response.ok||!result?.image)throw new Error(result?.error||'착장 사진을 생성하지 못했어요.');
  const edited=await loadFittingImage(result.image);
  if(Math.abs(edited.naturalWidth/edited.naturalHeight-source.width/source.height)>.015)throw new Error('받은 사진의 크기가 맞지 않아요. 다시 시도해 주세요.');
- if(isInnerTopEdit(edit.item,edit.baseItems)){
-  // Merge the whole neckline and shirt opening, with a small feather at the jacket boundary.
+ if(edit.item.category==='top'||edit.item.category==='outer'||isBootcut(edit.item)||edit.item.category==='bottom'&&edit.baseItems.some(isBootcut)){
+  // Feather the edge of the edit where the generated fabric meets the source photo.
   const layer=fittingCanvas(source.width,source.height),layerContext=layer.getContext('2d');
   layerContext.drawImage(edited,0,0,source.width,source.height);
   const matte=fittingCanvas(source.width,source.height),matteContext=matte.getContext('2d');
@@ -1157,8 +1340,10 @@ async function generateSelectedFitting(look,replace=false){
   state.fittings[key]=photo;
   renderSavedLooks();
   delete state.fittingViews[key];
-  if(isInnerTopEdit(look.edit.item,look.edit.baseItems))state.innerTopEdits[key]=2;
-  look.repairInnerTop=false;
+  if(look.edit.item.category==='top')state.innerTopEdits[key]=3;
+  if(needsReferenceOuterEdit(look.edit.item,look.edit.baseItems))state.coatEdits[key]=2;
+  if(isBootcut(look.edit.item))state.bootcutEdits[key]=1;
+  look.repairFitting=false;
   save();
  }catch(error){
   look.editError=error.message||'착장 사진을 생성하지 못했어요.';
@@ -1176,24 +1361,34 @@ function wearItem(item){
  const slot=items.findIndex(candidate=>candidate.category===item.category);
  const alreadyWearing=slot>=0&&items[slot].id===item.id;
  if(slot<0)items.push(item);else items[slot]=item;
- if(lockedItems.has(item.category)&&lockedItems.get(item.category).id!==item.id)lockedItems.delete(item.category);
  const newLook={items,beforePhoto,baseItems,modelKey:currentModelKey,selectedItem:item.name,alreadyWearing};
  const key=fittingKey(newLook);
- const repairInnerTop=!!baseItems&&isInnerTopEdit(item,baseItems)&&state.innerTopEdits[key]!==2
-  &&state.fittings[key]?.startsWith('data:image/png;base64,');
- if(repairInnerTop)newLook.repairInnerTop=true;
+ if(location.protocol!=='file:'&&item.category==='outer'&&!photographedItems.has(item.id)&&
+    (!fittingPhoto(newLook)||state.coatEdits[key]!==3)&&items.every(garment=>photosOf(garment).length)){
+  void generateOutfitPhoto(newLook,currentLook,'replaceOuter');
+  return;
+ }
+ if(lockedItems.has(item.category)&&lockedItems.get(item.category).id!==item.id)lockedItems.delete(item.category);
+ const repairFitting=!!baseItems&&!!state.fittings[key]&&(
+  isBootcut(item)&&!state.bootcutEdits[key]||
+  state.fittings[key].startsWith('data:image/png;base64,')&&
+   (item.category==='top'&&state.innerTopEdits[key]!==3||needsReferenceOuterEdit(item,baseItems)&&state.coatEdits[key]!==2));
+ if(repairFitting)newLook.repairFitting=true;
  const outsideSlot=garments=>outfitItemsKey({items:garments.filter(garment=>garment.category!==item.category)});
  const reference=photosOf(item)[0];
  if(beforePhoto&&reference&&baseItems&&outsideSlot(baseItems)===outsideSlot(items)){
   newLook.edit={source:beforePhoto,reference,item,baseItems};
  }
  selectManualLook(newLook);
- if(newLook.edit&&(repairInnerTop||!fittingPhoto(newLook)))void generateSelectedFitting(newLook,repairInnerTop);
+ if(newLook.edit&&(repairFitting||!fittingPhoto(newLook)))void generateSelectedFitting(newLook,repairFitting);
  else if(!fittingPhoto(newLook))scheduleOutfitPhoto(true);
 }
 function selectManualLook(look){
  manualLook=look;
  selectedModelView='front';render();
+ openFittingRoom();
+}
+function openFittingRoom(){
  if($('galleryDialog').open)$('galleryDialog').close();
  if(location.hash==='#closet'){
   location.hash='today';
@@ -1208,12 +1403,14 @@ $('removeOuter').onclick=()=>{
  const items=currentLook.items.filter(item=>item.category!=='outer');
  if(items.length===currentLook.items.length)return;
  const look={items,modelKey:modelKey()};
- if(fittingPhoto(look)){
+ const key=fittingKey(look);
+ const customTop=items.some(item=>item.category==='top'&&!photographedItems.has(item.id));
+ if(fittingPhoto(look)&&(!customTop||state.verifiedRemovals[key])){
   lockedItems.delete('outer');
   selectManualLook(look);
   return;
  }
- if(location.protocol==='file:'||!items.length||items.some(item=>!photosOf(item).length)){
+ if(location.protocol==='file:'||!items.some(item=>item.category==='top')||items.some(item=>!photosOf(item).length)){
   $('fittingStatus').textContent='아우터를 벗긴 사진을 만들려면 로컬 서버와 나머지 옷의 사진이 필요해요.';
   return;
  }
@@ -1234,7 +1431,7 @@ function renderPreview(){
  const key=fittingKey(currentLook);
  const generating=!!fittingTask&&fittingKey(fittingTask)===key;
  const photoError=currentLook.editError||outfitErrors.get(key);
- const invalid=!!manualLook?.repairInnerTop;
+ const invalid=!!manualLook?.repairFitting;
  const visible=!!fitting&&!invalid&&!generating;
  const stage=$('stage'),empty=$('modelEmpty');
  if(visible)stage.removeAttribute('data-photo-unavailable');
@@ -1253,10 +1450,11 @@ function renderPreview(){
  if(visible){
   const photo=available[selectedModelView];
   if(image.getAttribute('src')!==photo){
+   activePortraitRender++;
    modelCutout.hidden=true;
    stage.setAttribute('data-photo-loading','');
    image.src=photo;
-  }else if(modelCutout.hidden&&image.complete)renderModelCutout();
+  }else if(modelCutout.hidden&&image.complete)void showLoadedPortrait();
   image.alt=`현재 조합을 입은 ${view.name} 전신 사진`;
  }
  visibleModelAngles=visible?Object.keys(modelViews).filter(angle=>available[angle]||(linked&&location.protocol!=='file:')):[];
@@ -1277,19 +1475,33 @@ function renderPreview(){
  const missing=currentLook&&!currentLook.photo?['top','bottom','shoes'].filter(cat=>!currentLook.items.some(item=>item.category===cat)):[];
  $('fittingStatus').textContent=[currentLook.unrecommended?'현재 조건에 맞는 추천 조합이 없어요.':'',missing.length?`옷장에 ${missing.map(cat=>categories[cat]).join('·')}가 필요해요.`:'',!generating?(photoError||(!fitting?'선택한 옷의 착장 이미지를 준비하지 못했어요.':'')):''].filter(Boolean).join(' ');
 }
-async function generateOutfitPhoto(look,removalFrom=null){
- if(fittingTask||!look||fittingPhoto(look)||!look.items.length||!look.items.every(item=>photosOf(item).length))return;
+async function generateOutfitPhoto(look,previousLook=null,change='removeOuter'){
+ if(fittingTask||!look||(!previousLook&&fittingPhoto(look))||!look.items.length||!look.items.every(item=>photosOf(item).length))return;
  const key=fittingKey(look);
- const order=['top','bottom','outer','shoes','hat'];
+ const replacing=previousLook&&change==='replaceOuter';
+ const previousKey=previousLook&&fittingKey(previousLook);
+ const action=replacing?'아우터 교체':'아우터 벗기기';
+ const order=replacing?['outer','top','bottom','shoes','hat']:['top','bottom','outer','shoes','hat'];
  const photos=order.flatMap(category=>look.items.filter(item=>item.category===category).map(item=>photosOf(item)[0]));
- const closeLoading=showOperation(removalFrom?'아우터를 벗기는 중이에요':'선택한 옷으로 착장을 만드는 중이에요');
- fittingTask=look;look.editError='';outfitErrors.delete(key);renderPreview();
- $('fittingStatus').textContent='선택한 옷으로 착장 사진을 만드는 중이에요.';
+ fittingTask=look;
+ if(replacing)openFittingRoom();
+ const message=previousLook?action+' 중이에요':'선택한 옷으로 착장을 만드는 중이에요';
+ const closeLoading=showOperation(message);
+ look.editError='';outfitErrors.delete(key);renderPreview();
+ $('fittingStatus').textContent=message;
+ let applied=false;
  try{
-   const status=await wardrobeImagesAvailable();
-  const removalSource=removalFrom&&status.outerRemoval?fittingPhoto(removalFrom):null;
-  const operation=removalSource?'removeOuter':'outfit';
+  const status=await wardrobeImagesAvailable();
+  if(previousLook&&!(replacing?status.verifiedOuterReplacement:status.verifiedOuterRemoval))throw new Error('현재 서버가 '+action+' 검증을 지원하지 않아요. 로컬 서버를 재시작해 주세요.');
+  const removalSource=previousLook&&(fittingPhoto(previousLook)||state.model?.photo||defaultPhoto);
+  const operation=previousLook?change:'outfit';
   state.fittings[key]=await generateWardrobeImage(operation,[removalSource||state.model?.photo||defaultPhoto,...photos],1440);
+  if(previousLook){
+   if(replacing)state.coatEdits[key]=3;
+   else state.verifiedRemovals[key]=true;
+   delete state.fittingViews[key];
+  }
+  applied=true;
   renderSavedLooks();
   for(const item of look.items)newRecommendationItems.delete(item.id);
   save();
@@ -1298,13 +1510,13 @@ async function generateOutfitPhoto(look,removalFrom=null){
   outfitErrors.set(key,look.editError);
  }finally{
   fittingTask=null;
-  if(removalFrom&&currentLook===removalFrom){
-   if(state.fittings[key]){
+  if(previousLook&&currentLook&&fittingKey(currentLook)===previousKey){
+   if(applied){
     lockedItems.delete('outer');
     selectManualLook(look);
    }else{
     renderPreview();
-    $('fittingStatus').textContent='아우터를 벗기지 못했어요. '+look.editError;
+    $('fittingStatus').textContent=action+'에 실패했어요. '+look.editError;
    }
   }else if(currentLook&&fittingKey(currentLook)===key){
    currentLook.editError=look.editError;
@@ -1336,23 +1548,41 @@ window.addEventListener?.('hashchange',()=>{
 const rackPhotoAttempts=new Set();
 let rackPhotoQueue=Promise.resolve();
 function prepareRackPhoto(item){
+ if(matchingRackProfile(item))return;
  const existing=item.rackPhoto;
- if(!['top','bottom','outer'].includes(item.category)||item.rackPhotoVersion===1||closetRackCutouts.has(item.id)||!photosOf(item).length||
-    rackPhotoAttempts.has(item.id)||(!existing&&location.protocol==='file:'))return;
+ const needsProfile=existing&&item.rackProfile!==3&&location.protocol!=='file:';
+ if(!['top','bottom','outer'].includes(item.category)||(item.rackPhotoVersion===2&&!needsProfile)||closetRackCutouts.has(item.id)||
+    !photosOf(item).length||rackPhotoAttempts.has(item.id)||(!existing&&location.protocol==='file:'))return;
  rackPhotoAttempts.add(item.id);
  rackPhotoQueue=rackPhotoQueue.then(async()=>{
   const status=$('closetMediaStatus');
-  status.hidden=false;status.textContent=item.name+' 행거 사진을 준비하는 중이에요.';
-  const source=existing||(await wardrobeMedia('hanger',photosOf(item).slice(0,3))).image;
-  if(!source)throw new Error('완성된 행거 사진을 받지 못했어요.');
-  item.rackPhoto=await cleanRackPhoto(source);
-  item.rackPhotoVersion=1;
-  save();renderCloset();status.hidden=true;
+  let source=existing,profile=item.rackProfile;
+  if(!existing||needsProfile){
+   const capabilities=await wardrobeImagesAvailable().catch(error=>{if(!existing)throw error;return null;});
+   if(capabilities?.rightFacingRack){
+    status.hidden=false;status.textContent=item.name+' 행거 사진을 준비하는 중이에요.';
+    try{
+     const result=await wardrobeMedia('hanger',photosOf(item).slice(0,3));
+     if(!result.image)throw new Error('완성된 행거 사진을 받지 못했어요.');
+     if(result.rackFacing!=='right')throw new Error('행거 사진의 방향을 확인하지 못했어요.');
+     source=result.image;profile=3;
+    }catch(error){if(!existing)throw error;}
+   }else if(!existing){
+    throw new Error('행거 사진 방향 확인 기능을 쓰려면 로컬 서버를 재시작해 주세요.');
+   }
+  }
+  if(source!==existing||item.rackPhotoVersion!==2){
+   item.rackPhoto=await cleanRackPhoto(source,profile===3);
+   item.rackPhotoVersion=2;item.rackProfile=profile;
+   save();renderCloset();
+  }
+  status.hidden=true;
  }).catch(error=>{
   const status=$('closetMediaStatus');
   status.hidden=false;status.textContent=item.name+' · '+error.message;
  });
 }
+
 function render(){
  const w=state.weather;
  $('weatherSource').textContent=weatherSource;
@@ -1431,7 +1661,7 @@ async function resizedWardrobePhoto(src,maxSize){
  canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
  return canvas.toDataURL('image/webp',.84);
 }
-async function cleanRackPhoto(src){
+async function cleanRackPhoto(src,verifiedRight=false){
  const photo=await loadFittingImage(src);
  const limit=520, ratio=Math.min(1,limit/Math.max(photo.naturalWidth,photo.naturalHeight));
  const width=Math.max(1,Math.round(photo.naturalWidth*ratio)),height=Math.max(1,Math.round(photo.naturalHeight*ratio));
@@ -1441,9 +1671,10 @@ async function cleanRackPhoto(src){
  const bounds=removeRackBackdrop(frame.data,width,height);
  ctx.putImageData(frame,0,0);
  if(!bounds)return canvas.toDataURL('image/webp',.92);
- const {left,right,top,bottom,hook}=bounds;
+ const {left,right,top,bottom,hook,flip}=bounds;
  const output=fittingCanvas(296,520),render=output.getContext('2d');
  const scale=Math.min(506/(bottom-top+1),144/Math.max(hook-left,right-hook,1));
+ if(flip&&!verifiedRight){render.translate(296,0);render.scale(-1,1);}
  render.drawImage(canvas,148-hook*scale,4-top*scale,width*scale,height*scale);
  return output.toDataURL('image/webp',.92);
 }
@@ -1480,7 +1711,23 @@ function removeRackBackdrop(pixels,width,height){
    if(y-top<Math.max(3,height*.045)){hookLeft=Math.min(hookLeft,x);hookRight=Math.max(hookRight,x);}
   }
  }
- return bottom<0?null:{left,right,top,bottom,hook:(hookLeft+hookRight)/2};
+ if(bottom<0)return null;
+ const hook=(hookLeft+hookRight)/2;
+ // The rail uses the same hook direction as the bundled garments.
+ let stems=0,stemTotal=0;
+ const span=bottom-top+1;
+ for(let y=top+Math.round(span*.045);y<top+Math.round(span*.072);y++){
+  for(let x=hookLeft;x<=hookRight;x++){
+   const i=(y*width+x)*4;
+   if(pixels[i+3]<140)continue;
+   const rgb=[pixels[i],pixels[i+1],pixels[i+2]];
+   const light=Math.max(...rgb);
+   if(light<75||light>230||light-Math.min(...rgb)>22)continue;
+   stems++;stemTotal+=x;
+  }
+ }
+ const flip=stems>=3&&stemTotal/stems<hook-Math.max(2,width*.008);
+ return {left,right,top,bottom,hook,flip};
 }
 async function photoData(file,maxSize=1100){
  const url=URL.createObjectURL(file);
