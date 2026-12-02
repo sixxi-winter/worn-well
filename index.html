@@ -14,7 +14,8 @@
 .preview-toggle{position:absolute;right:24px;bottom:20px;z-index:2}.stage #figure[hidden]{display:none}
 
 .model-views{position:absolute;left:24px;top:57px;z-index:3;display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:24px;background:var(--paper)}.model-views button{border:0;border-radius:20px;background:transparent;padding:5px 10px;font-size:12px;line-height:1.2}.model-views button[aria-pressed=true]{background:var(--ink);color:white}@media(max-width:420px){.model-views{left:15px}.model-views button{padding:5px 8px}}
-.fitting-actions{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.fitting-actions:has([hidden]):has(p:empty){display:none}.swatch .no-photo{font-size:12px;color:var(--muted)}
+.fitting-actions{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.fitting-actions:has(p:empty):not(:has(button:not([hidden]))){display:none}.swatch .no-photo{font-size:12px;color:var(--muted)}
+.wear-result{position:absolute;z-index:3;left:24px;right:24px;bottom:65px;width:fit-content;max-width:calc(100% - 48px);padding:7px 12px;border-radius:8px;background:var(--paper);box-shadow:0 1px 5px #23271f22;font-size:13px}
 </style>
 </head>
 <body>
@@ -22,18 +23,18 @@
 <main id="today">
 <section class="intro"><div><div class="eyebrow">PERSONAL STYLING STUDIO</div><h1>오늘, 뭐 입지?</h1></div><div class="date-picker"><label>코디 날짜<input type="date" id="lookDate"></label><button class="quiet" id="todayButton" type="button">오늘</button></div></section>
 <div class="layout">
-<section class="stage has-photo" id="stage" aria-label="모델 착장 미리보기">
+<section class="stage has-photo" id="stage" tabindex="-1" aria-label="모델 착장 미리보기">
 <div class="stamp eyebrow" id="stamp">FITTING ROOM</div><button class="pill modelbtn" id="modelButton" type="button">모델 변경</button>
 <div class="model-views" id="modelViews" role="group" aria-label="기본 모델의 사진 각도"><button type="button" data-model-view="front" aria-pressed="true">앞</button><button type="button" data-model-view="side" aria-pressed="false">옆</button><button type="button" data-model-view="back" aria-pressed="false">뒤</button></div>
 <img class="model-photo" id="modelPhoto" src="assets/fitting-model.png" alt="정면 전신 착장 모델">
-<div class="caption eyebrow" id="modelLabel">사진 모델 · 원본</div><button class="quiet preview-toggle" type="button" id="previewToggle" aria-pressed="false" hidden>착장 보기</button>
+<p class="wear-result" id="wearResult" role="status" hidden></p><div class="caption eyebrow" id="modelLabel">사진 모델 · 원본</div><button class="quiet preview-toggle" type="button" id="previewToggle" aria-pressed="false" hidden>착장 보기</button>
 </section>
 <section class="panel" aria-labelledby="lookHeading">
 <div class="weather"><div><span id="weatherSource">예시 날씨</span><b id="temp"></b></div><span id="weatherDetails"></span><div class="weather-tools"><button type="button" id="locate">◎ 내 위치</button><button type="button" data-open="weatherDialog">직접 입력</button></div></div>
 <div class="fields"><label>오늘의 일정<select id="occasion"><option value="daily">일상 · 가벼운 외출</option><option value="office">출근 · 격식 있는 자리</option><option value="date">데이트 · 약속</option><option value="active">산책 · 활동적인 날</option></select></label><label>원하는 분위기<select id="mood"><option value="minimal">미니멀</option><option value="street">스트리트</option><option value="classic">클래식</option><option value="soft">부드러운 무드</option></select></label></div>
 <form class="styling-note" id="noteForm"><label for="stylingNote"><span>오늘의 요청 <small>선택</small></span><textarea id="stylingNote" rows="2" maxlength="240" placeholder="예: 오늘은 엔비디아 면접이 있어. 차분하고 단정하게 입고 싶어."></textarea></label><div class="note-tools"><div class="note-presets" aria-label="입력 예시"><button class="quiet" type="button" data-note="오늘은 발표가 있어. 깔끔하고 자신감 있는 분위기로 입고 싶어.">발표</button><button class="quiet" type="button" data-note="오늘은 상견례가 있어. 차분하고 단정하게 입고 싶어.">상견례</button><button class="quiet" type="button" data-note="오늘은 면접이 있어. 격식 있게 입고 싶어.">면접</button></div><div class="note-actions"><button class="quiet" type="button" id="clearNote" hidden>지우기</button><button class="primary" type="submit">요청 반영</button></div></div><p class="note-result" id="noteResult" role="status" hidden></p></form>
 <div class="look-title"><h2 id="lookHeading">오늘의 추천</h2><span class="eyebrow" id="lookNumber" aria-live="polite"></span></div>
-<div class="outfit" id="outfit"></div><div class="fitting-actions"><p class="hint" id="fittingStatus" role="status"></p><button type="button" class="quiet" id="linkFitting" hidden>착장 사진 연결</button></div>
+<div class="outfit" id="outfit"></div><div class="fitting-actions"><p class="hint" id="fittingStatus" role="status"></p><button type="button" class="quiet" id="blueDenimLook">블루 셔츠·데님 착장</button><button type="button" class="quiet" id="removeOuter" hidden>아우터 벗기기</button><button type="button" class="quiet" id="retryFitting" hidden>다시 생성</button><button type="button" class="quiet" id="linkFitting" hidden>착장 사진 연결</button></div>
 <button class="primary" id="next" type="button">다른 조합 보기 ↻</button>
 <p id="status" class="status" role="status"></p>
 </section></div>
@@ -43,7 +44,7 @@
 <dialog id="modelDialog"><form id="modelForm"><h2>내 모델 등록</h2><label>모델 이름<input name="name" maxlength="24" placeholder="예: 나의 모델"></label><label>정면 전신 사진<input name="photo" type="file" accept="image/*" required></label><p class="hint">정면 전신 사진을 등록하세요.</p><div class="actions"><button class="quiet" id="resetModel" type="button">기본 모델 사용</button><button class="quiet" type="button" data-close>취소</button><button class="primary">모델 저장</button></div></form></dialog>
 
 <dialog id="itemDialog"><form id="itemForm"><h2>옷장에 추가</h2><label>이름<input name="name" maxlength="30" required placeholder="예: 네이비 셔츠"></label><div class="fields"><label>종류<select name="category"><option value="top">상의</option><option value="bottom">하의</option><option value="shoes">신발</option><option value="hat">모자</option><option value="outer">아우터</option></select></label><label>대표 색상<input name="color" type="color" value="#545d43"></label><label>두께<select name="warmth"><option value="1">가벼움</option><option value="2" selected>보통</option><option value="3">도톰함</option></select></label><label>분위기<select name="mood"><option value="minimal">미니멀</option><option value="street">스트리트</option><option value="classic">클래식</option><option value="soft">부드러운 무드</option></select></label><label>격식<select name="formal"><option value="0">캐주얼</option><option value="1">단정함</option><option value="2">격식 있음</option></select></label><label>비 오는 날<select name="wet"><option value="0">일반 소재</option><option value="1">물기에 강함</option></select></label></div><label>상품 사진 · 최대 8장<input type="file" name="photos" accept="image/*" multiple></label><div class="upload-previews" id="uploadPreviews"></div><label>구매 페이지 (선택)<input type="url" name="product" placeholder="https://"></label><div class="actions"><button class="quiet" type="button" data-close>취소</button><button class="primary">옷장에 저장</button></div></form></dialog>
-<dialog id="fittingDialog"><form id="fittingForm"><h2>착장 사진 연결</h2><p class="hint" id="fittingItems"></p><label>이 조합을 입은 전신 사진<input name="photo" type="file" accept="image/*" required></label><div class="actions"><button class="quiet" type="button" data-close>취소</button><button class="primary">연결</button></div></form></dialog><dialog id="galleryDialog"><div class="gallery"><div class="gallery-actions"><h2 id="galleryName"></h2><button class="quiet" type="button" data-close aria-label="사진 닫기">닫기</button></div><img id="galleryMain" class="gallery-main" alt=""><div id="gallerySketch" class="swatch" hidden></div><div class="gallery-nav" id="galleryNav"><button class="quiet" id="prevPhoto" type="button" aria-label="이전 사진">‹</button><span id="photoPosition" aria-live="polite"></span><button class="quiet" id="nextPhoto" type="button" aria-label="다음 사진">›</button></div><div class="gallery-thumbs" id="galleryThumbs"></div><a id="productLink" target="_blank" rel="noopener noreferrer" hidden>구매 페이지 ↗</a></div></dialog>
+<dialog id="fittingDialog"><form id="fittingForm"><h2>착장 사진 연결</h2><p class="hint" id="fittingItems"></p><label>이 조합을 입은 전신 사진<input name="photo" type="file" accept="image/*" required></label><div class="actions"><button class="quiet" type="button" data-close>취소</button><button class="primary">연결</button></div></form></dialog><dialog id="galleryDialog"><div class="gallery"><div class="gallery-actions"><h2 id="galleryName"></h2><button class="quiet" type="button" data-close aria-label="사진 닫기">닫기</button></div><img id="galleryMain" class="gallery-main" alt=""><div id="gallerySketch" class="swatch" hidden></div><div class="gallery-nav" id="galleryNav"><button class="quiet" id="prevPhoto" type="button" aria-label="이전 사진">‹</button><span id="photoPosition" aria-live="polite"></span><button class="quiet" id="nextPhoto" type="button" aria-label="다음 사진">›</button></div><div class="gallery-thumbs" id="galleryThumbs"></div><div class="gallery-actions"><a id="productLink" target="_blank" rel="noopener noreferrer" hidden>구매 페이지 ↗</a><button type="button" class="primary" id="wearItem">입히기</button></div><p class="hint" id="wearUploadHint" hidden>새 착장을 만들 때 모델 사진과 선택한 의류 사진을 연결된 이미지 서비스로 보냅니다.</p></div></dialog>
 <script>
 (async () => {
 const $ = id => document.getElementById(id);
@@ -109,7 +110,7 @@ try {
 } catch {}
 if(!saved)try{saved=JSON.parse(localStorage.getItem('ondo-v1'));}catch{}
 const state={items:[],model:null,occasion:'daily',mood:'minimal',manual:{},notes:{},fittings:{},...saved};
-let selectedDate=dateKey(), weatherSource='예시 날씨', location=null, weatherRequest=null;
+let selectedDate=dateKey(), weatherSource='예시 날씨', weatherLocation=null, weatherRequest=null;
 const exampleWeather=key=>({temp:16,humidity:54,sky:'맑음',season:seasonOf(key)});
 if(saved?.weather&&!saved.manual)state.manual[selectedDate]=saved.weather;
 state.weather=state.manual[selectedDate]||exampleWeather(selectedDate);
@@ -194,7 +195,7 @@ function applyNote(value){
  if(trimmed)state.notes[selectedDate]=trimmed;else delete state.notes[selectedDate];
  appliedContext=stylingContext(trimmed);
  $('stylingNote').value=trimmed;
- index=0;noteFeedback();
+ index=0;manualLook=null;noteFeedback();
  save();render();
 }
 function score(item){
@@ -277,6 +278,7 @@ function renderGallery(){
 }
 function showGallery(item){
  galleryItem=item;photoIndex=0;$('galleryName').textContent=item.name;
+ $('wearUploadHint').hidden=location.protocol==='file:'||!photosOf(item).length;
  const link=$('productLink');link.hidden=!/^https?:\/\//i.test(item.product||'');
  if(!link.hidden)link.href=item.product;else link.removeAttribute('href');
  renderGallery();openDialog('galleryDialog');
@@ -306,7 +308,7 @@ const modelViews={
  side:{path:'assets/model-side.png',name:'옆면'},
  back:{path:'assets/model-back.png',name:'뒷면'}
 };
-let selectedModelView='front', currentLook=null, showingFitting=true;
+let selectedModelView='front', currentLook=null, manualLook=null, showingFitting=true;
 const modelViewButtons=[...document.querySelectorAll('[data-model-view]')];
 for(const button of modelViewButtons)button.onclick=()=>{
  showingFitting=false;selectedModelView=button.dataset.modelView;renderPreview();
@@ -321,25 +323,217 @@ function modelKey(){
 function fittingKey(look){
  return JSON.stringify([modelKey(),JSON.parse(outfitItemsKey(look))]);
 }
+const denimIds=['denim-0','denim-1','denim-2'];
+const bundledFittings=new Map([
+ // These photos correspond to the entire combination, including the unchanged items.
+ [['meeting-1',...denimIds.slice(1)],'blouse-denim'],
+ [[denimIds[0],'meeting-2',denimIds[2]],'skirt-denim'],
+ [[denimIds[0],'original-1',denimIds[2]],'shorts-denim'],
+ [[denimIds[0],'tailored-2',denimIds[2]],'pants-denim'],
+ [[...denimIds.slice(0,2),'original-2'],'boots-denim'],
+ [[...denimIds.slice(0,2),'tailored-3'],'loafers-denim'],
+ [[...denimIds.slice(0,2),'meeting-3'],'slingbacks-denim'],
+ [[...denimIds,'tailored-0'],'blazer-denim'],
+ [[...denimIds,'meeting-0'],'tweed-denim'],
+ [['tailored-1','original-1','original-2'],'blue-original'],
+ [['meeting-0','tailored-1','meeting-2','meeting-3'],'blue-meeting'],
+ ].map(([ids,filename])=>[JSON.stringify(ids.sort()),`assets/look-${filename}.png`]));
+
+const blueDenimTopAndBottom=['tailored-1','denim-1'];
+const blueDenimShoes=['denim-2','tailored-3','meeting-3','original-2'];
+const blueDenimVariants=[
+ [null,['denim','loafers','slingbacks','boots']],
+ ['tailored-0',['blazer','blazer-loafers','blazer-slingbacks','blazer-boots']],
+ ['meeting-0',['tweed','tweed-loafers','tweed-slingbacks','tweed-boots']],
+];
+const blueDenimPhotos=[];
+for(const [outer,names] of blueDenimVariants){
+ for(const [index,name] of names.entries()){
+  const ids=[...blueDenimTopAndBottom,blueDenimShoes[index]];
+  if(outer)ids.push(outer);
+  const photo=`assets/blue-denim/${name}.webp`;
+  bundledFittings.set(JSON.stringify(ids.sort()),photo);
+  blueDenimPhotos.push(photo);
+ }
+}
+let blueDenimPreloaded=false;
+function preloadBlueDenim(){
+ if(blueDenimPreloaded)return;
+ blueDenimPreloaded=true;
+ const preload=()=>{for(const photo of blueDenimPhotos){const image=new Image();image.src=photo;}};
+ if('requestIdleCallback' in window)window.requestIdleCallback(preload,{timeout:1000});
+ else window.setTimeout(preload,0);
+}
+function fittingPhoto(look){
+ if(!look)return null;
+ const savedPhoto=state.fittings[fittingKey(look)];
+ if(savedPhoto||state.model)return savedPhoto;
+ const key=outfitItemsKey(look);
+ return look.photo||bundledFittings.get(key)||sampleLooks.find(candidate=>outfitItemsKey(candidate)===key)?.photo;
+}
+// Normalized to the portrait, from the proportions in the existing full-body studio photos.
+const fittingRegions={
+ top:[[.43,.208],[.48,.241],[.55,.234],[.59,.219],[.65,.231],[.703,.298],[.715,.503],[.63,.508],[.607,.461],[.388,.477],[.352,.506],[.284,.504],[.292,.345],[.324,.243]],
+ underOuter:[[.462,.218],[.55,.221],[.566,.272],[.57,.391],[.594,.454],[.414,.458],[.423,.347],[.441,.258]],
+ outer:[[.421,.207],[.489,.249],[.545,.239],[.607,.214],[.669,.236],[.724,.343],[.735,.505],[.649,.512],[.645,.496],[.353,.497],[.35,.513],[.265,.505],[.272,.348],[.321,.242]],
+ bottom:[[.351,.399],[.645,.399],[.682,.479],[.636,.576],[.66,.771],[.657,.892],[.343,.892],[.339,.771],[.363,.572],[.325,.482]],
+ jacketAdd:[[.422,.209],[.489,.252],[.545,.243],[.607,.213],[.677,.231],[.72,.286],[.758,.485],[.722,.515],[.649,.511],[.649,.486],[.351,.486],[.351,.511],[.277,.515],[.242,.49],[.281,.293],[.325,.234]],
+ shoes:[[.322,.816],[.678,.816],[.713,.959],[.286,.959]],
+ boots:[[.314,.646],[.686,.646],[.713,.959],[.286,.959]],
+ hat:[[.31,.044],[.68,.044],[.69,.144],[.603,.148],[.586,.139],[.405,.139],[.388,.148],[.303,.144]],
+};
+let fittingTask=null;
+function loadFittingImage(src){
+ return new Promise((resolve,reject)=>{
+  const image=new Image();
+  image.onload=()=>resolve(image);
+  image.onerror=()=>reject(new Error('모델 또는 의류 사진을 읽을 수 없어요.'));
+  image.src=src;
+ });
+}
+function fittingCanvas(width,height){
+ const canvas=document.createElement('canvas');
+ canvas.width=width;canvas.height=height;return canvas;
+}
+function traceRegion(ctx,polygon,box){
+ ctx.beginPath();
+ polygon.forEach(([x,y],i)=>ctx[i?'lineTo':'moveTo'](box.x+x*box.width,box.y+y*box.height));
+ ctx.closePath();
+}
+function editPolygon(item,baseItems){
+ if(item.category==='top'&&baseItems.some(garment=>garment.category==='outer'))return fittingRegions.underOuter;
+ if(item.category==='outer'&&!baseItems.some(garment=>garment.category==='outer'))return fittingRegions.jacketAdd;
+ if(item.category==='shoes'&&[item,...baseItems.filter(garment=>garment.category==='shoes')].some(garment=>/부츠|boots?/i.test(garment.name)))return fittingRegions.boots;
+ return fittingRegions[item.category];
+}
+async function createFittingPhoto(edit){
+ const [portrait,garment]=await Promise.all([loadFittingImage(edit.source),loadFittingImage(edit.reference)]);
+ const source=fittingCanvas(1024,1536);
+ const scale=Math.min(source.width/portrait.naturalWidth,source.height/portrait.naturalHeight);
+ const width=Math.round(portrait.naturalWidth*scale),height=Math.round(portrait.naturalHeight*scale);
+ const box={width,height,x:Math.floor((source.width-width)/2),y:Math.floor((source.height-height)/2)};
+ const sourceContext=source.getContext('2d');
+ sourceContext.fillStyle='#faf9f7';sourceContext.fillRect(0,0,source.width,source.height);
+ sourceContext.drawImage(portrait,box.x,box.y,width,height);
+ const polygon=editPolygon(edit.item,edit.baseItems);
+ const mask=fittingCanvas(source.width,source.height),maskContext=mask.getContext('2d');
+ maskContext.fillRect(0,0,mask.width,mask.height);
+ maskContext.globalCompositeOperation='destination-out';
+ traceRegion(maskContext,polygon,box);maskContext.fill();
+ const garmentScale=Math.min(1,768/Math.max(garment.naturalWidth,garment.naturalHeight));
+ const reference=fittingCanvas(Math.max(1,Math.round(garment.naturalWidth*garmentScale)),Math.max(1,Math.round(garment.naturalHeight*garmentScale)));
+ reference.getContext('2d').drawImage(garment,0,0,reference.width,reference.height);
+ const response=await fetch('/api/fitting/edit',{
+  method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({
+   category:edit.item.category,
+   operation:edit.baseItems.some(item=>item.category===edit.item.category)?'replace':'add',
+   source:source.toDataURL(),reference:reference.toDataURL(),mask:mask.toDataURL(),
+  }),
+ });
+ const result=await response.json().catch(()=>null);
+ if(!response.ok||!result?.image)throw new Error(result?.error||'착장 사진을 생성하지 못했어요.');
+ const edited=await loadFittingImage(result.image);
+ if(Math.abs(edited.naturalWidth/edited.naturalHeight-source.width/source.height)>.015)throw new Error('받은 사진의 크기가 맞지 않아요. 다시 시도해 주세요.');
+ // The model can paint outside its mask. Use its pixels only inside our edit region.
+ sourceContext.save();traceRegion(sourceContext,polygon,box);sourceContext.clip();
+ sourceContext.drawImage(edited,0,0,source.width,source.height);sourceContext.restore();
+ const output=fittingCanvas(width,height);
+ output.getContext('2d').drawImage(source,box.x,box.y,width,height,0,0,width,height);
+ return output.toDataURL();
+}
+async function generateSelectedFitting(look){
+ if(fittingTask||!look.edit||fittingPhoto(look))return;
+ if(location.protocol==='file:'){
+  look.editError='자동 생성은 온도 옷장 로컬 서버에서 사용할 수 있어요.';
+  renderPreview();return;
+ }
+ const key=fittingKey(look);
+ fittingTask=look;look.editError='';renderPreview();
+ try{
+  const status=await fetch('/api/fitting/status',{cache:'no-store'}).then(response=>response.ok?response.json():null).catch(()=>null);
+  if(!status?.configured)throw new Error(status?'착장 생성이 아직 설정되지 않았어요.':'온도 옷장 로컬 서버에 연결해 주세요.');
+  const photo=await createFittingPhoto(look.edit);
+  state.fittings[key]??=photo;
+  save();
+ }catch(error){
+  look.editError=error.message||'착장 사진을 생성하지 못했어요.';
+ }finally{
+  fittingTask=null;renderPreview();
+ }
+}
+function wearItem(item){
+ if(fittingTask||!currentLook)return;
+ const currentModelKey=modelKey(),currentPhoto=fittingPhoto(currentLook);
+ const previous=manualLook?.modelKey===currentModelKey?manualLook:null;
+ const beforePhoto=currentPhoto||previous?.beforePhoto;
+ const baseItems=currentPhoto?currentLook.items:previous?.baseItems;
+ const items=[...(baseItems||currentLook.items)];
+ const slot=items.findIndex(candidate=>candidate.category===item.category);
+ const alreadyWearing=slot>=0&&items[slot].id===item.id;
+ if(slot<0)items.push(item);else items[slot]=item;
+ const newLook={items,beforePhoto,baseItems,modelKey:currentModelKey,selectedItem:item.name,alreadyWearing};
+ const outsideSlot=garments=>outfitItemsKey({items:garments.filter(garment=>garment.category!==item.category)});
+ const reference=photosOf(item)[0];
+ if(beforePhoto&&reference&&baseItems&&outsideSlot(baseItems)===outsideSlot(items)){
+  newLook.edit={source:beforePhoto,reference,item,baseItems};
+ }
+ selectManualLook(newLook);
+ if(!alreadyWearing)void generateSelectedFitting(newLook);
+}
+function selectManualLook(look){
+ manualLook=look;
+ showingFitting=true;selectedModelView='front';render();
+ if($('galleryDialog').open)$('galleryDialog').close();
+ $('stage').focus({preventScroll:true});
+ $('stage').scrollIntoView({block:'start'});
+}
+$('blueDenimLook').onclick=()=>{
+ if(fittingTask||state.model)return;
+ const items=[...blueDenimTopAndBottom,blueDenimShoes[0]].map(id=>state.items.find(item=>item.id===id));
+ selectManualLook({items,modelKey:modelKey()});
+};
+$('removeOuter').onclick=()=>{
+ if(fittingTask||!currentLook)return;
+ const items=currentLook.items.filter(item=>item.category!=='outer');
+ if(items.length!==currentLook.items.length&&fittingPhoto({items})){
+  selectManualLook({items,modelKey:modelKey()});
+ }
+};
+$('wearItem').onclick=()=>wearItem(galleryItem);
+$('retryFitting').onclick=()=>{if(manualLook)void generateSelectedFitting(manualLook);};
 function renderPreview(){
  const model=state.model, view=modelViews[selectedModelView];
- const savedPhoto=currentLook&&state.fittings[fittingKey(currentLook)];
- const fitting=savedPhoto||(!model&&currentLook?.photo);
+ const fitting=fittingPhoto(currentLook);
  const visible=showingFitting&&fitting;
- const photo=visible?fitting:model?.photo||view.path;
+ const pendingPreview=showingFitting&&!fitting&&manualLook?.modelKey===modelKey()&&manualLook.beforePhoto;
+ const photo=visible?fitting:pendingPreview||model?.photo||view.path;
+ const generating=!!manualLook&&fittingTask===manualLook;
+ $('wearItem').disabled=!!fittingTask;
+ $('retryFitting').hidden=!manualLook?.edit||!!fitting||!!fittingTask||!manualLook.editError||location.protocol==='file:';
+ const wearResult=$('wearResult');
+ wearResult.hidden=!manualLook?.selectedItem;
+ if(manualLook?.selectedItem){
+  const {selectedItem,alreadyWearing}=manualLook;
+  wearResult.textContent=generating?`${selectedItem} · 착장 생성 중`:alreadyWearing?`${selectedItem} · 이미 선택됨`:fitting?`${selectedItem} · 적용됨`:`${selectedItem} · 착장 사진 필요`;
+ }
  const image=$('modelPhoto');
  if(image.getAttribute('src')!==photo)image.src=photo;
- image.alt=visible?'현재 추천 조합을 입은 전신 사진':model?'등록한 전신 모델':`기본 모델 ${view.name} 전신 사진`;
+ image.alt=visible?'현재 조합을 입은 전신 사진':pendingPreview?'옷을 바꾸기 전 착장 사진':model?'등록한 전신 모델':`기본 모델 ${view.name} 전신 사진`;
  $('modelViews').hidden=!!model;
- for(const button of modelViewButtons)button.setAttribute('aria-pressed',String(!visible&&button.dataset.modelView===selectedModelView));
+ for(const button of modelViewButtons)button.setAttribute('aria-pressed',String(!visible&&!pendingPreview&&button.dataset.modelView===selectedModelView));
  const toggle=$('previewToggle');
  toggle.hidden=!fitting;
  toggle.setAttribute('aria-pressed',String(!!visible));
- toggle.textContent=visible?'모델 사진 보기':'추천 착장 보기';
- $('modelLabel').textContent=visible?'추천 착장':model?model.name+' · 원본':view.name+(selectedModelView==='front'?' · 모델 사진':' · AI 생성');
- $('linkFitting').hidden=!currentLook||!!fitting;
+ toggle.textContent=visible?'모델 사진 보기':'착장 보기';
+ $('modelLabel').textContent=visible?(manualLook?'선택한 착장':'추천 착장'):pendingPreview?'변경 전 착장':model?model.name+' · 원본':view.name+(selectedModelView==='front'?' · 모델 사진':' · AI 생성');
+ const shownItems=pendingPreview&&manualLook.baseItems?manualLook.baseItems:currentLook.items;
+ renderOutfit(shownItems);
+ const withoutOuter=shownItems.filter(item=>item.category!=='outer');
+ $('removeOuter').hidden=!!pendingPreview||withoutOuter.length===shownItems.length||!fittingPhoto({items:withoutOuter});
+ $('linkFitting').hidden=!currentLook||!!fitting||generating;
  const missing=currentLook&&!currentLook.photo?['top','bottom','shoes'].filter(cat=>!currentLook.items.some(item=>item.category===cat)):[];
- $('fittingStatus').textContent=[missing.length?`옷장에 ${missing.map(cat=>categories[cat]).join('·')}가 필요해요.`:'',!fitting?'연결된 착장 사진이 없어요.':''].filter(Boolean).join(' ');
+ $('fittingStatus').textContent=[missing.length?`옷장에 ${missing.map(cat=>categories[cat]).join('·')}가 필요해요.`:'',!fitting&&!generating?(manualLook?.editError||(manualLook?'현재 조합의 착장 사진을 연결하면 이어서 입혀볼 수 있어요.':'연결된 착장 사진이 없어요.')):''].filter(Boolean).join(' ');
 }
 $('previewToggle').onclick=()=>{showingFitting=!showingFitting;selectedModelView='front';renderPreview();};
 $('linkFitting').onclick=()=>{
@@ -352,19 +546,25 @@ function render(){
  $('weatherSource').textContent=weatherSource;
  $('temp').textContent=w.temp+'°C';$('weatherDetails').textContent=`${w.sky} · 습도 ${w.humidity}% · ${w.season}`;
  const list=looks();
- index%=list.length;const look=list[index];
+ index%=list.length;const look=manualLook||list[index];
  if(!currentLook||fittingKey(currentLook)!==fittingKey(look))showingFitting=true;
  currentLook=look;
- $('lookNumber').textContent=`${index+1} / ${list.length}`;
- $('lookHeading').textContent=selectedDate===dateKey()?'오늘의 추천':'선택한 날의 추천';
- $('next').hidden=list.length<2;
- $('outfit').replaceChildren(...look.items.map(item=>{
+ const supportsBlueDenim=!state.model&&look.items.some(item=>item.id==='tailored-1')&&look.items.some(item=>item.id==='denim-1');
+ if(supportsBlueDenim)preloadBlueDenim();
+ $('blueDenimLook').hidden=!!state.model||supportsBlueDenim;
+ $('lookNumber').textContent=manualLook?'':`${index+1} / ${list.length}`;
+ $('lookHeading').textContent=manualLook?'선택한 착장':selectedDate===dateKey()?'오늘의 추천':'선택한 날의 추천';
+ $('next').hidden=!manualLook&&list.length<2;
+ $('next').textContent=manualLook?'추천으로 돌아가기':'다른 조합 보기 ↻';
+ renderPreview();
+}
+function renderOutfit(items){
+ $('outfit').replaceChildren(...items.map(item=>{
   const el=itemButton(item,'piece piece-button'), name=document.createElement('span');
   name.textContent=item.name;
   el.append(piece(item));
   el.append(name);return el;
  }));
- renderPreview();
 }
 function openDialog(id){
  document.querySelector('dialog[open]')?.close();
@@ -374,10 +574,10 @@ function openDialog(id){
 document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openDialog(b.dataset.open)));
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
 $('modelButton').onclick=()=>openDialog('modelDialog');
-$('next').onclick=()=>{index++;showingFitting=true;render();};
+$('next').onclick=()=>{if(manualLook)manualLook=null;else index++;showingFitting=true;render();};
 for(const key of ['occasion','mood']){
  $(key).value=state[key];
- $(key).onchange=()=>{state[key]=$(key).value;index=0;save();render();};
+ $(key).onchange=()=>{state[key]=$(key).value;index=0;manualLook=null;save();render();};
 }
 $('weatherForm').onsubmit=e=>{
  e.preventDefault();const data=Object.fromEntries(new FormData(e.currentTarget));
@@ -435,7 +635,9 @@ handleUpload('itemForm','itemDialog',async(data,form)=>{
  const product=/^https?:\/\//i.test(data.product)?data.product:'';
  const {name,category,color,mood,warmth,formal,wet}=data;
  state.items.unshift({id:crypto.randomUUID(),name:name.trim(),category,color,mood,warmth:Number(warmth),formal:Number(formal),wet:Number(wet),photos,product});
- clearPreviews();index=0;save();renderCloset();render();
+ clearPreviews();
+ if(!manualLook&&fittingPhoto(currentLook))manualLook={...currentLook,modelKey:modelKey()};
+ index=0;save();renderCloset();render();
 });
 handleUpload('fittingForm','fittingDialog',async(data,form)=>{
  const key=form.dataset.key;
@@ -455,7 +657,7 @@ function forecastWeather(data,key){
  return {temp:Math.round(temp),humidity:Math.round(humidity),sky,season:seasonOf(key)};
 }
 function activateDate(key){
- selectedDate=key;index=0;showingFitting=true;selectedModelView='front';
+ selectedDate=key;index=0;manualLook=null;showingFitting=true;selectedModelView='front';
  $('stylingNote').value=state.notes[key]||'';appliedContext=stylingContext(state.notes[key]);noteFeedback();
  $('lookDate').value=key;
  state.weather=state.manual[key]||exampleWeather(key);
@@ -464,10 +666,10 @@ function activateDate(key){
 }
 async function loadWeather(){
  weatherRequest?.abort();
- if(!location||state.manual[selectedDate])return;
+ if(!weatherLocation||state.manual[selectedDate])return;
  const key=selectedDate, request=new AbortController();weatherRequest=request;
  $('weatherSource').textContent='날씨 확인 중';
- const params=new URLSearchParams({...location,timezone:'auto',past_days:'7',forecast_days:'16',
+ const params=new URLSearchParams({...weatherLocation,timezone:'auto',past_days:'7',forecast_days:'16',
   current:'temperature_2m,relative_humidity_2m,weather_code',daily:'temperature_2m_mean,weather_code',hourly:'relative_humidity_2m'});
  try{
   const result=await fetch('https://api.open-meteo.com/v1/forecast?'+params,{signal:request.signal});
@@ -484,7 +686,7 @@ function locate(){
  $('locate').disabled=true;
  navigator.geolocation.getCurrentPosition(({coords})=>{
   $('locate').disabled=false;$('status').textContent='';
-  location={latitude:coords.latitude.toFixed(2),longitude:coords.longitude.toFixed(2)};
+  weatherLocation={latitude:coords.latitude.toFixed(2),longitude:coords.longitude.toFixed(2)};
   delete state.manual[selectedDate];save();activateDate(selectedDate);
  },()=>{
   $('locate').disabled=false;$('status').textContent='위치 권한을 확인하거나 날씨를 직접 입력해 주세요.';
@@ -502,7 +704,7 @@ $('stylingNote').value=state.notes[selectedDate]||'';noteFeedback();
 renderCloset();render();
 if(wardrobeUpdated||missingPhotographedItems.length)save();
 navigator.permissions?.query({name:'geolocation'}).then(permission=>{
- if(permission.state!=='denied'&&!state.manual[selectedDate]&&!location)locate();
+ if(permission.state!=='denied'&&!state.manual[selectedDate]&&!weatherLocation)locate();
 }).catch(()=>{});
 })();
 </script>
