@@ -915,10 +915,11 @@ function closetCard(item,interactive){
  const content=interactive?itemButton(item,'item-button rack-piece'):document.createElement('span');
  if(!interactive)content.className='rack-piece';
  const profile=matchingRackProfile(item);
- if(profile||item.rackPhoto||closetRackCutouts.has(item.id)){
+ const rackPhoto=needsHalterRackRepair(item)?null:item.rackPhoto;
+ if(profile||rackPhoto||closetRackCutouts.has(item.id)){
   const cutout=document.createElement('span');
   const photo=document.createElement('img');
-  photo.src=profile||item.rackPhoto||'assets/closet-rack-'+item.id+'.png';
+  photo.src=profile||rackPhoto||'assets/closet-rack-'+item.id+'.png';
   photo.alt='';
   photo.draggable=false;
   cutout.className='swatch rack-cutout';
@@ -1591,40 +1592,40 @@ window.addEventListener?.('hashchange',()=>{
 });
 const rackPhotoAttempts=new Set();
 let rackPhotoQueue=Promise.resolve();
-function prepareRackPhoto(item){
+function needsHalterRackRepair(item){
+ return item.category==='top'&&item.rackProfile!==4&&/홀터|halter|민소매|sleeveless|캐미솔|camisole|핑크|분홍|pink/i.test(item.name);
+}
+function prepareRackPhoto(item,{showLoading=false}={}){
  if(matchingRackProfile(item))return;
+ const repair=needsHalterRackRepair(item);
  const existing=item.rackPhoto;
- const needsProfile=existing&&item.rackProfile!==3&&location.protocol!=='file:';
- if(!['top','bottom','outer'].includes(item.category)||(item.rackPhotoVersion===2&&!needsProfile)||closetRackCutouts.has(item.id)||
-    !photosOf(item).length||rackPhotoAttempts.has(item.id)||(!existing&&location.protocol==='file:'))return;
+ const needsProfile=existing&&((item.rackProfile!==3&&item.rackProfile!==4)||repair)&&location.protocol!=='file:';
+ if(!['top','bottom','outer'].includes(item.category)||(existing&&item.rackPhotoVersion===2&&!needsProfile)||
+    closetRackCutouts.has(item.id)||!photosOf(item).length||rackPhotoAttempts.has(item.id)||location.protocol==='file:')return;
  rackPhotoAttempts.add(item.id);
+ const closeLoading=showLoading?showOperation(item.name+' 행거 사진을 준비하는 중이에요'):null;
  rackPhotoQueue=rackPhotoQueue.then(async()=>{
   const status=$('closetMediaStatus');
-  let source=existing,profile=item.rackProfile;
-  if(!existing||needsProfile){
-   const capabilities=await wardrobeImagesAvailable().catch(error=>{if(!existing)throw error;return null;});
-   if(capabilities?.rightFacingRack){
-    status.hidden=false;status.textContent=item.name+' 행거 사진을 준비하는 중이에요.';
-    try{
-     const result=await wardrobeMedia('hanger',photosOf(item).slice(0,3));
-     if(!result.image)throw new Error('완성된 행거 사진을 받지 못했어요.');
-     if(result.rackFacing!=='right')throw new Error('행거 사진의 방향을 확인하지 못했어요.');
-     source=result.image;profile=3;
-    }catch(error){if(!existing)throw error;}
-   }else if(!existing){
-    throw new Error('행거 사진 방향 확인 기능을 쓰려면 로컬 서버를 재시작해 주세요.');
+  status.hidden=false;status.textContent=item.name+' 행거 사진을 준비하는 중이에요.';
+  try{
+   const capabilities=await wardrobeImagesAvailable();
+   if(!capabilities.rightFacingRack||(repair&&!capabilities.strictRackProfile)){
+    throw new Error('행거 사진 방향 확인 기능을 사용하려면 로컬 서버를 재시작해 주세요.');
    }
-  }
-  if(source!==existing||item.rackPhotoVersion!==2){
-   item.rackPhoto=await cleanRackPhoto(source,profile===3);
-   item.rackPhotoVersion=2;item.rackProfile=profile;
+   const result=await wardrobeMedia('hanger',photosOf(item).slice(0,3));
+   if(!result.image||result.rackFacing!=='right')throw new Error('오른쪽을 향한 행거 사진을 받지 못했어요.');
+   item.rackPhoto=await cleanRackPhoto(result.image,true);
+   item.rackPhotoVersion=2;
+   item.rackProfile=capabilities.strictRackProfile?4:3;
    save();renderCloset();
+   status.hidden=true;
+  }catch(error){
+   status.hidden=false;status.textContent=item.name+' · '+error.message;
+  }finally{
+   closeLoading?.();
   }
-  status.hidden=true;
- }).catch(error=>{
-  const status=$('closetMediaStatus');
-  status.hidden=false;status.textContent=item.name+' · '+error.message;
  });
+ return rackPhotoQueue;
 }
 
 function renderRecommendationBasis(look){
@@ -1917,7 +1918,7 @@ handleUpload('itemForm','itemDialog',async(data,form)=>{
  resetCategoryFallback();clearPreviews();
  if(!manualLook&&fittingPhoto(currentLook))manualLook={...currentLook,modelKey:modelKey()};
  index=0;save();renderCloset();render();
- prepareRackPhoto(item);
+ await prepareRackPhoto(item,{showLoading:true});
 });
 $('resetModel').onclick=()=>{state.model=null;selectedModelView='front';save();render();$('modelDialog').close();};
 function forecastWeather(data,key){
